@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,mistakes:mistakes,standards:standards}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -78,6 +78,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<div class="card"><b>🎬 فيديو تعريفي عن خطوة</b><video src="video/promo.mp4" controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:12px;margin-top:8px;background:#000"></video></div>';
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
+ h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/mistakes"><div class="badge" style="background:#e11d48">📝</div><div class="sp"><h3>دفتر أخطائي</h3><small>'+Object.keys(S.miss).length+' سؤال للمراجعة</small></div></a>';
  h+='<a class="card lvl" href="#/dict"><div class="badge" style="background:#0891b2">🎧</div><div class="sp"><h3>الإملاء السمعي</h3><small>استمع واكتب ١٠ كلمات</small></div></a>';
  h+='<a class="card lvl" href="#/read"><div class="badge" style="background:#8b5cf6">📖</div><div class="sp"><h3>القراءة والفهم</h3><small>'+(window.READ||[]).length+' نصوص بأسئلة وصوت</small></div></a>';
@@ -183,6 +184,14 @@ function mistakes(){nav("review");var ks=Object.keys(S.miss);var o='<h2>📝 د�
  o+=ks.slice(0,30).map(function(k){var m=S.miss[k];return '<div class="card"><div class="q">'+m.p+'</div><div class="fb ok">'+'✔ <span class="en">'+esc(m.c)+'</span>'+(m.why?'<div style="font-weight:400">'+esc(m.why)+'</div>':"")+'</div><small class="note">أخطأت '+m.n+' مرة</small></div>'}).join("");
  app.innerHTML=o;
  $("#mp").onclick=function(){var qs=ks.filter(function(k){return S.miss[k].k==="mcq"}).map(function(k){var m=S.miss[k];return{k:"mcq",p:m.p,o:m.o,a:m.a,why:m.why,en:m.en}});if(!qs.length){alert("لا توجد أسئلة اختيار للتدرّب عليها.");return}qs=shuffle(qs).slice(0,10);$("#mp").style.display="none";runQuiz($("#mq"),qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#mq").innerHTML='<div class="card center"><h3>'+ok+' / '+n+'</h3><a class="btn" href="#/mistakes">رجوع للدفتر</a></div>'}})}}
+function listen(h){nav("review");var lv=h[1];
+ if(!lv){var o='<h2>👂 فهم المسموع</h2><p class="note">استمع لجملة من حوارات الدروس بالصوت الأمريكي، ثم اختر معناها الصحيح. ١٠ جمل في كل جولة.</p>';LV.forEach(function(l){var n=0;l.lessons.forEach(function(x){n+=(window.DLG&&window.DLG[x.id]||[]).length});o+='<a class="card lvl" href="#/listen/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+'</h3><small>'+n+' جملة مسموعة</small></div></a>'});app.innerHTML=o;return}
+ var L=LV.filter(function(l){return l.id===lv})[0];if(!L){go();return}
+ var pool=[];L.lessons.forEach(function(x){(window.DLG&&window.DLG[x.id]||[]).forEach(function(d){if(window.AUDIO&&window.AUDIO[d[1]])pool.push(d)})});
+ var picks=shuffle(pool).slice(0,10);
+ var qs=picks.map(function(d){var wrong=shuffle(pool.filter(function(x){return x[2]!==d[2]})).slice(0,2).map(function(x){return x[2]});var opts=shuffle([d[2]].concat(wrong));return{k:"mcq",p:"استمع ثم اختر المعنى الصحيح",listen:d[1],o:opts,a:opts.indexOf(d[2]),why:d[1]+"  =  "+d[2]}});
+ app.innerHTML='<h2>👂 فهم المسموع • '+L.id+'</h2><div id="lq"></div>';
+ runQuiz($("#lq"),qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#lq").innerHTML='<div class="card center"><h3>'+ok+' / '+n+(ok>=8?" 🎉":"")+'</h3><p class="note">+'+ok*2+' نقطة</p><a class="btn" href="#/listen/'+L.id+'">جولة جديدة</a> <a class="btn sec" href="#/listen">المستويات</a></div>'}})}
 function runQuiz(el,qs,opt){var i=0,ok=0;
  function show(){if(i>=qs.length){return end()}var q=qs[i],o='<div class="card"><div class="row"><span class="chip">'+(i+1)+' / '+qs.length+'</span><span class="sp"></span><span class="note">✓ '+ok+'</span></div><div class="bar" style="margin:8px 0 14px"><i style="width:'+Math.round(100*i/qs.length)+'%"></i></div><div class="q">'+q.p+'</div>';
   if(q.listen)o+='<div class="row" style="margin-bottom:10px"><button class="btn sec" data-s="'+esc(q.listen)+'">🔊 استمع</button><button class="btn sec" data-s="'+esc(q.listen)+'" data-r=".6">🐢 ببطء</button></div>';
