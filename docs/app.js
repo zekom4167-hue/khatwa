@@ -12,7 +12,7 @@ function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+
 // ---------- state ----------
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
- S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};S.vocab=S.vocab||{};}
+ S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};S.vocab=S.vocab||{};S.shd=S.shd||0;}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function touch(){var t=today();if(S.last!==t){if(S.last&&dayNum(t)-dayNum(S.last)===1)S.streak++;else S.streak=1;S.last=t}save();}
 function addXp(n){S.xp+=n;S.daily[today()]=(S.daily[today()]||0)+n;touch();stat()}
@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -79,6 +79,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
+ h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/mistakes"><div class="badge" style="background:#e11d48">📝</div><div class="sp"><h3>دفتر أخطائي</h3><small>'+Object.keys(S.miss).length+' سؤال للمراجعة</small></div></a>';
  h+='<a class="card lvl" href="#/dict"><div class="badge" style="background:#0891b2">🎧</div><div class="sp"><h3>الإملاء السمعي</h3><small>استمع واكتب ١٠ كلمات</small></div></a>';
  h+='<a class="card lvl" href="#/read"><div class="badge" style="background:#8b5cf6">📖</div><div class="sp"><h3>القراءة والفهم</h3><small>'+(window.READ||[]).length+' نصوص بأسئلة وصوت</small></div></a>';
@@ -225,6 +226,17 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- shadowing drill ----------
+function shadow(h){nav("review");var lv=h[1];
+ if(!lv){var o='<h2>🗣️ تدريب الترديد</h2><p class="note">استمع للجملة ببطء ثم بسرعتها العادية، وردّدها بصوتك بنفس الإيقاع. بعدها قيّم نفسك بصدق. ١٠ جمل في كل جولة. (إجمالي الجمل المرددة: '+S.shd+')</p>';LV.forEach(function(l){o+='<a class="card lvl" href="#/shadow/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+'</h3><small>ابدأ جولة ترديد</small></div></a>'});app.innerHTML=o;return}
+ var L=LV.filter(function(l){return l.id===lv})[0];if(!L){go();return}
+ var pool=[];L.lessons.forEach(function(x){(window.DLG&&window.DLG[x.id]||[]).forEach(function(d){if(window.AUDIO&&window.AUDIO[d[1]])pool.push(d)})});
+ var picks=shuffle(pool).slice(0,10),i=0,good=0;
+ function show(){if(i>=picks.length){addXp(good*3);S.shd+=picks.length;save();app.innerHTML='<div class="card center"><h2>🗣️ انتهت الجولة</h2><h3>'+good+' / '+picks.length+' ردّدتها بثقة</h3><p class="note">+'+good*3+' نقطة. الجمل اللي لسه صعبة، ارجع لها وكرر.</p><a class="btn" href="#/shadow/'+L.id+'">جولة جديدة</a> <a class="btn sec" href="#/shadow">المستويات</a></div>';stat();return}
+  var d=picks[i];app.innerHTML='<div class="row"><a href="#/shadow" class="btn sec sm">→ رجوع</a><span class="chip">'+(i+1)+' / '+picks.length+'</span></div><div class="card center"><p class="en" style="font-size:22px;line-height:1.7;direction:ltr">'+esc(d[1])+'</p><p class="note">'+esc(d[2])+'</p><div class="row" style="justify-content:center"><button class="btn sec" id="sh1">🐢 ببطء</button><button class="btn" id="sh2">🔊 عادي</button></div><p class="note">١) استمع ببطء ٢) استمع عادي ٣) ردّد بصوتك ٤) قيّم نفسك</p><div class="row" style="justify-content:center"><button class="btn" id="shy">✅ ردّدتها</button><button class="btn sec" id="shn">🔁 محتاجة تكرار</button></div></div>';
+  $("#sh1").onclick=function(){speak(d[1],{rate:.6})};$("#sh2").onclick=function(){speak(d[1])};
+  $("#shy").onclick=function(){good++;i++;show()};$("#shn").onclick=function(){i++;show()};setTimeout(function(){speak(d[1],{rate:.6})},300)}
+ show()}
 // ---------- level vocabulary test ----------
 function vocabTest(h){nav("levels");var l=LV.filter(function(x){return x.id===h[1]})[0];if(!l)return levels();
  var pool=Object.keys(WORDS).map(function(k){return WORDS[k]}).filter(function(w){return w.lv===l.id});
