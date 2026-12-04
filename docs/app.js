@@ -64,7 +64,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function ring(){var t=today(),x=S.daily[t]||0;return Math.min(100,Math.round(x/50*100))}
@@ -73,6 +73,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
+ h+='<div class="row" style="margin-bottom:14px"><a class="btn sec sp" href="#/verbs">🔁 الأفعال الشاذة</a><a class="btn sec sp" href="#/pairs">👂 تمييز الأصوات</a></div>';
  h+='<a class="card lvl" href="#/alphabet"><div class="badge" style="background:#14b8a6;font-size:20px">Aa</div><div class="sp"><h3>الحروف والأصوات</h3><small>الأبجدية ونطق الأصوات الصعبة على الناطقين بالعربية</small></div></a>';
  if(first&&!S.start)h+='<a class="card lvl" href="#/place"><div class="badge" style="background:#8b5cf6">🎯</div><div class="sp"><h3>اختبار تحديد المستوى</h3><small>عارف شوية إنجليزي؟ ١٥ سؤالاً تحدد منين تبدأ.</small></div></a>';
  if(S.start&&S.start!=="A1")h+='<div class="card note">🎯 ابتدأت من المستوى '+S.start+' حسب اختبار تحديد المستوى. المستويات الأقل متاحة لو حبيت تراجعها.</div>';
@@ -185,6 +186,21 @@ function alphabet(h){nav("levels");var A=window.ALPHA||[],So=window.SOUNDS||[];
  $("#aq").onclick=function(){var qs=[];pick(A,6).forEach(function(a){var d=pick(A.filter(function(x){return x[0]!==a[0]}),3).map(function(x){return x[0]});var op=shuffle([a[0]].concat(d));qs.push({k:"mcq",p:"استمع: ما الحرف؟",o:op,a:op.indexOf(a[0]),listen:a[1],en:1})});
   pick(A,4).forEach(function(a){qs.push({k:"type",p:"استمع واكتب الكلمة (مثال الحرف "+a[0]+")",ans:a[2],sp:a[2]})});
   $("#aq").style.display="none";runQuiz($("#aqw"),shuffle(qs),{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#aqw").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+'</p><a class="btn" href="#/alphabet" onclick="setTimeout(function(){location.reload()},0)">مرة أخرى</a></div>'}})}}
+
+// ---------- irregular verbs ----------
+function verbs(){nav("levels");var V=window.VERBS||[];
+ var o='<div class="row"><a href="#/levels" class="btn sec sm">→ المستويات</a></div><h2>🔁 الأفعال الشاذة ('+V.length+')</h2><div class="card"><p class="note">الشكل الأول • الماضي • التصريف الثالث. اضغط 🔊 لسماع الأشكال الثلاثة.</p><input class="inp" id="vq" placeholder="ابحث عن فعل..." style="margin-bottom:10px"><div id="vl"></div></div><button class="btn big" id="vgo">✏️ تدريب الأفعال الشاذة</button><div id="vqw"></div>';app.innerHTML=o;
+ function list(q){q=(q||"").toLowerCase();$("#vl").innerHTML=V.filter(function(v){return !q||v.join(" ").toLowerCase().indexOf(q)>-1||v[3].indexOf(q)>-1}).map(function(v){return '<div class="vw"><div class="sp"><div class="w en" style="font-size:17px">'+v[0]+' → '+v[1]+' → '+v[2]+'</div><div class="a">'+esc(v[3])+'</div></div><button class="ib" data-s="'+esc(v[0])+'" data-all="'+esc(v[1].split("/")[0]+"|"+v[2])+'">🔊</button></div>'}).join("")}
+ list();$("#vq").oninput=function(){list(this.value)};
+ $("#vl").onclick=function(e){var b=e.target.closest("[data-all]");if(!b)return;e.stopPropagation();var p=[b.getAttribute("data-s")].concat(b.getAttribute("data-all").split("|"));var i=0;(function n(){if(i<p.length)speak(p[i++],{done:function(){setTimeout(n,250)}})})()};
+ $("#vgo").onclick=function(){var qs=[];pick(V,10).forEach(function(v,i){var fm=i%2?2:1,ans=v[fm].split("/")[0];var pool=V.map(function(x){return x[fm].split("/")[0]}).filter(function(x){return x!==ans});var op=shuffle([ans].concat(pick(pool,2)));qs.push({k:"mcq",p:'ما '+(fm===1?"الماضي":"التصريف الثالث (V3)")+' للفعل <b class="en">'+v[0]+'</b> ('+esc(v[3])+')؟',o:op,a:op.indexOf(ans),en:1,w:null,sp:ans})});
+  $("#vgo").style.display="none";runQuiz($("#vqw"),qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#vqw").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+'</p><button class="btn" onclick="location.reload()">مرة أخرى</button></div>'}})}}
+// ---------- minimal pairs ----------
+function pairs(){nav("levels");var P=window.PAIRS||[];
+ app.innerHTML='<div class="row"><a href="#/levels" class="btn sec sm">→ المستويات</a></div><h2>👂 أزواج الأصوات المتقاربة</h2><div class="card"><p class="note">كلمتان تختلفان بصوت واحد. استمع للاثنتين بالتبادل وركّز على الفرق.</p>'+P.map(function(p){return '<div class="vw"><div class="sp"><span class="w en">'+p[0]+'</span> <span class="note">/</span> <span class="w en">'+p[1]+'</span></div><button class="ib" data-pr="'+p[0]+'|'+p[1]+'">▶</button></div>'}).join("")+'</div><button class="btn big" id="pgo">🎧 اختبار التمييز</button><div id="pqw"></div>';
+ app.onclick=function(e){var b=e.target.closest("[data-pr]");if(!b)return;var w=b.getAttribute("data-pr").split("|");speak(w[0],{done:function(){setTimeout(function(){speak(w[1])},350)}})};
+ $("#pgo").onclick=function(){var qs=pick(P,10).map(function(p){var t=Math.random()<.5?0:1,op=[p[0],p[1]];return {k:"mcq",p:"استمع: أي كلمة سمعت؟",o:op,a:t,listen:p[t],en:1}});
+  $("#pgo").style.display="none";runQuiz($("#pqw"),qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#pqw").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+'</p><button class="btn" onclick="location.reload()">مرة أخرى</button></div>'}})}}
 // ---------- placement ----------
 function place(){nav("home");var qs=[],byLv=LV.map(function(l){var all=[];l.lessons.forEach(function(x){x.q.forEach(function(q){all.push(mkHand(q))})});return pick(all,3)});
  byLv.forEach(function(a){qs=qs.concat(a)});
