@@ -64,7 +64,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function ring(){var t=today(),x=S.daily[t]||0;return Math.min(100,Math.round(x/50*100))}
@@ -76,7 +76,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/alphabet"><div class="badge" style="background:#14b8a6;font-size:20px">Aa</div><div class="sp"><h3>الحروف والأصوات</h3><small>الأبجدية ونطق الأصوات الصعبة على الناطقين بالعربية</small></div></a>';
  if(first&&!S.start)h+='<a class="card lvl" href="#/place"><div class="badge" style="background:#8b5cf6">🎯</div><div class="sp"><h3>اختبار تحديد المستوى</h3><small>عارف شوية إنجليزي؟ ١٥ سؤالاً تحدد منين تبدأ.</small></div></a>';
  if(S.start&&S.start!=="A1")h+='<div class="card note">🎯 ابتدأت من المستوى '+S.start+' حسب اختبار تحديد المستوى. المستويات الأقل متاحة لو حبيت تراجعها.</div>';
- h+='<h2>المستويات</h2>'+LV.map(lvCard).join("")+'<p class="center note"><a href="#/news">ما الجديد في الإصدار '+(window.APPV||"")+'</a></p>';app.innerHTML=h}
+ h+='<h2>المستويات</h2>'+LV.map(lvCard).join("")+'<p class="center note"><a href="#/about">عن التطبيق • من تطوير محمد ماجد</a> • <a href="#/news">ما الجديد '+(window.APPV||"")+'</a></p>';app.innerHTML=h}
 function lvColor(id){for(var i=0;i<LV.length;i++)if(LV[i].id===id)return LV[i].color}
 function lvCard(l){return '<a class="card lvl" href="#/level/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+' <small class="en">'+l.en+'</small></h3><small>'+l.desc+'</small><div class="bar"><i style="width:'+pct(l)+'%"></i></div><small>'+lvDone(l)+' / '+l.lessons.length+' دروس'+(S.exam[l.id]&&S.exam[l.id].passed?" • ✅ اجتزت الاختبار":"")+'</small></div></a>'}
 function levels(){nav("levels");app.innerHTML='<h2>المستويات</h2>'+LV.map(lvCard).join("")}
@@ -205,7 +205,14 @@ function progress(){nav("progress");var learned=Object.keys(S.srs).length,mast=O
  $("#exp").onclick=function(){var t=$("#bk");t.style.display="block";t.value=JSON.stringify(S);t.select();try{document.execCommand("copy")}catch(e){}};
  $("#imp").onclick=function(){var t=$("#bk");if(t.style.display!=="block"){t.style.display="block";t.value="";t.placeholder="الصق النسخة الاحتياطية هنا ثم اضغط استرجاع مرة أخرى";return}try{var d=JSON.parse(t.value);if(d&&typeof d.xp==="number"){localStorage.setItem(LS,JSON.stringify(d));load();alert("تم الاسترجاع");go()}}catch(e){alert("نص غير صالح")}};
  $("#rst").onclick=function(){if(confirm("حذف كل تقدمك نهائياً؟")){localStorage.removeItem(LS);load();go()}}}
+function about(){nav("progress");var nL=LESSONS.length,nW=Object.keys(WORDS).length;
+ app.innerHTML='<div class="about"><img src="icon-512.png" alt="خطوة"><h1>خطوة</h1><p class="tag">كل يوم خطوة</p><div class="dev"><small>تطبيق من تطوير</small><b>محمد ماجد</b><span class="en">Mohamed Maged</span><em>المالك والمطوّر</em></div></div>'+
+ '<div class="card"><h3>عن التطبيق</h3><p>«خطوة» تطبيق لتعلّم اللغة الإنجليزية بالعربية، من الصفر وحتى الاحتراف. منهج متدرج من A1 إلى C1، في كل درس: مفردات بنطق حقيقي، قاعدة مشروحة، حوار، فيديو، تدريب واختبار، مع مراجعة يومية بالتكرار المتباعد.</p><div class="stats"><div class="stat"><b>'+nL+'</b>درساً</div><div class="stat"><b>'+nW+'</b>كلمة</div><div class="stat"><b>'+LV.length+'</b>مستويات</div><div class="stat"><b>'+Object.keys(VID).length+'</b>فيديو تعليمي</div></div></div>'+
+ '<div class="card"><h3>معلومات</h3><p class="note">الإصدار '+(window.APPV||"")+' • يعمل بدون إنترنت (الصوت والدروس مدمجة) • مجاني بالكامل وبدون إعلانات • تُحفظ بياناتك على جهازك فقط.</p><p class="note">الفيديوهات المضمّنة من قنوات BBC Learning English وBritish Council وغيرها، وحقوقها لأصحابها. الصوت المدمج مولّد بنموذج Piper TTS المفتوح.</p></div>'+
+ '<p class="center note">© 2026 محمد ماجد. جميع الحقوق محفوظة.</p><div class="row" style="justify-content:center"><a class="btn sec sm" href="#/news">ما الجديد</a><a class="btn sec sm" href="#/progress">تقدمي</a></div>'}
+function splash(){if(sessionStorage.getItem("khatwa.splash"))return;try{sessionStorage.setItem("khatwa.splash","1")}catch(e){}var d=document.createElement("div");d.id="splash";d.innerHTML='<img src="icon-512.png" alt=""><h1>خطوة</h1><p>كل يوم خطوة</p><div class="by"><small>من تطوير</small><b>محمد ماجد</b></div>';document.body.appendChild(d);setTimeout(function(){d.classList.add("out");setTimeout(function(){d.remove()},500)},1700);d.onclick=function(){d.remove()}}
 // ---------- boot ----------
+splash();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 go();
 })();
