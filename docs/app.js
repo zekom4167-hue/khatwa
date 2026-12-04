@@ -68,9 +68,13 @@ function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\
  try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
-function ring(){var t=today(),x=S.daily[t]||0;return Math.min(100,Math.round(x/50*100))}
+function goal(){return S.goal||50}
+function setGoal(n){S.goal=n;save();go()}
+window.setGoal=setGoal;
+function ring(){var t=today(),x=S.daily[t]||0;return Math.min(100,Math.round(x/goal()*100))}
 function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Object.keys(S.done).length;
- var h='<div class="hero"><h1>'+(first?"أهلاً بك في خطوة 👋":"كمّل رحلتك 💪")+'</h1><p>'+(first?"ابدأ من الصفر وتقدّم لمستوى C1 درساً بدرس. كل درس: مفردات، قاعدة، فيديو، نطق وتمرين.":"هدف اليوم: ٥٠ نقطة. أنجزت "+(S.daily[today()]||0)+" نقطة.")+'</p><div class="bar"><i style="width:'+ring()+'%"></i></div></div>';
+ var h='<div class="hero"><h1>'+(first?"أهلاً بك في خطوة 👋":"كمّل رحلتك 💪")+'</h1><p>'+(first?"ابدأ من الصفر وتقدّم لمستوى C1 درساً بدرس. كل درس: مفردات، قاعدة، فيديو، نطق وتمرين.":"هدف اليوم: "+goal()+" نقطة. أنجزت "+(S.daily[today()]||0)+" نقطة."+((S.daily[today()]||0)>=goal()?" 🎯 حققت هدفك!":""))+'</p><div class="bar"><i style="width:'+ring()+'%"></i></div></div>';
+ h+='<div class="card goalrow"><b>الهدف اليومي</b><span>'+[30,50,100,200].map(function(n){return '<button class="gchip'+(goal()===n?" on":"")+'" onclick="setGoal('+n+')">'+n+'</button>'}).join("")+'</span></div>';
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
