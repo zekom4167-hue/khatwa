@@ -62,3 +62,6 @@ select,input[type=range]{width:100%;font:inherit;padding:8px;border-radius:10px;
 .about{background:linear-gradient(160deg,#1e3a8a,#1e40af 50%,#0ea5e9);color:#fff;border-radius:24px;padding:26px 16px;text-align:center;margin-bottom:14px}
 .about img{width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px #0005}.about h1{margin:10px 0 0;font-size:34px}.about .tag{margin:0 0 16px;opacity:.9}
 .about .dev{background:#ffffff1f;border:1px solid #ffffff55;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;gap:2px}.about .dev small{opacity:.85}.about .dev b{font-size:30px;color:#fde68a}.about .dev em{font-style:normal;opacity:.9;font-size:14px;margin-top:4px}
+
+.own{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fde68a;box-shadow:0 6px 18px #0005;margin:0 auto 8px;display:block}
+#splash .by{bottom:6vh;align-items:center}#splash .by .own{width:92px;height:92px;margin-bottom:6px}#splash .by em{font-style:normal;font-size:14px;opacity:.9}
