@@ -78,3 +78,4 @@ html.dk .tabs button.on{background:var(--b);color:#0b1220}
 html.dk .bar,html.dk .btn.sec,html.dk .les .n{background:#26344f;color:#e5e7eb}
 html.dk .les{border-color:#26344f}html.dk .tok{background:#1e3a5f;color:#e5e7eb}
 .goalrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.gchip{border:2px solid #cbd5e1;background:transparent;color:var(--tx);border-radius:99px;padding:4px 14px;margin-inline-start:6px;font:inherit;font-weight:700;cursor:pointer}.gchip.on{background:var(--b);border-color:var(--b);color:#fff}html.dk .gchip{border-color:#334155}
+.fv{background:#fef9c3;color:#a16207}.fv.on{background:#facc15;color:#713f12}html.dk .fv{background:#3a3217;color:#facc15}html.dk .fv.on{background:#facc15;color:#422006}
