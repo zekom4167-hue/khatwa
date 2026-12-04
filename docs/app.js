@@ -12,7 +12,7 @@ function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+
 // ---------- state ----------
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
- S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};}
+ S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function touch(){var t=today();if(S.last!==t){if(S.last&&dayNum(t)-dayNum(S.last)===1)S.streak++;else S.streak=1;S.last=t}save();}
 function addXp(n){S.xp+=n;S.daily[today()]=(S.daily[today()]||0)+n;touch();stat()}
@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,standards:standards}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,mistakes:mistakes,standards:standards}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -78,6 +78,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<div class="card"><b>🎬 فيديو تعريفي عن خطوة</b><video src="video/promo.mp4" controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:12px;margin-top:8px;background:#000"></video></div>';
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
+ h+='<a class="card lvl" href="#/mistakes"><div class="badge" style="background:#e11d48">📝</div><div class="sp"><h3>دفتر أخطائي</h3><small>'+Object.keys(S.miss).length+' سؤال للمراجعة</small></div></a>';
  h+='<a class="card lvl" href="#/dict"><div class="badge" style="background:#0891b2">🎧</div><div class="sp"><h3>الإملاء السمعي</h3><small>استمع واكتب ١٠ كلمات</small></div></a>';
  h+='<a class="card lvl" href="#/read"><div class="badge" style="background:#8b5cf6">📖</div><div class="sp"><h3>القراءة والفهم</h3><small>'+(window.READ||[]).length+' نصوص بأسئلة وصوت</small></div></a>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
@@ -173,6 +174,15 @@ function lessonQs(x,n,hand){var pool=x.v.map(function(w){return{en:w[0],ar:w[1]}
  pick(pool,3).forEach(function(w){qs.push(mkType(w))});
  pick(x.g.ex,2).forEach(function(e){qs.push(mkOrder(e))});
  return shuffle(qs).slice(0,n||qs.length)}
+function missKey(q){return String(q.p).replace(/<[^>]*>/g,"").slice(0,80)+"|"+(q.k==="mcq"?q.o[q.a]:(q.ans||""))}
+function missLog(q,good,correct,why){try{var k=missKey(q);if(good){if(S.miss[k]){S.miss[k].ok=(S.miss[k].ok||0)+1;if(S.miss[k].ok>=2)delete S.miss[k];save()}return}
+ var m=S.miss[k]||{n:0,ok:0};m.n++;m.ok=0;m.k=q.k;m.p=q.p;m.c=correct;m.why=why||"";if(q.k==="mcq"){m.o=q.o;m.a=q.a;m.en=q.en?1:0}S.miss[k]=m;save()}catch(e){}}
+function mistakes(){nav("review");var ks=Object.keys(S.miss);var o='<h2>📝 دفتر أخطائي ('+ks.length+')</h2>';
+ if(!ks.length){app.innerHTML=o+'<div class="card center"><p>لا توجد أخطاء مسجّلة. الأسئلة التي تخطئ فيها في الاختبارات ستظهر هنا لتتدرّب عليها، وتخرج من الدفتر بعد إجابتين صحيحتين.</p></div>';return}
+ o+='<button class="btn big" id="mp">🔁 تدرّب على أخطائي</button><div style="height:12px"></div><div id="mq"></div>';
+ o+=ks.slice(0,30).map(function(k){var m=S.miss[k];return '<div class="card"><div class="q">'+m.p+'</div><div class="fb ok">'+'✔ <span class="en">'+esc(m.c)+'</span>'+(m.why?'<div style="font-weight:400">'+esc(m.why)+'</div>':"")+'</div><small class="note">أخطأت '+m.n+' مرة</small></div>'}).join("");
+ app.innerHTML=o;
+ $("#mp").onclick=function(){var qs=ks.filter(function(k){return S.miss[k].k==="mcq"}).map(function(k){var m=S.miss[k];return{k:"mcq",p:m.p,o:m.o,a:m.a,why:m.why,en:m.en}});if(!qs.length){alert("لا توجد أسئلة اختيار للتدرّب عليها.");return}qs=shuffle(qs).slice(0,10);$("#mp").style.display="none";runQuiz($("#mq"),qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#mq").innerHTML='<div class="card center"><h3>'+ok+' / '+n+'</h3><a class="btn" href="#/mistakes">رجوع للدفتر</a></div>'}})}}
 function runQuiz(el,qs,opt){var i=0,ok=0;
  function show(){if(i>=qs.length){return end()}var q=qs[i],o='<div class="card"><div class="row"><span class="chip">'+(i+1)+' / '+qs.length+'</span><span class="sp"></span><span class="note">✓ '+ok+'</span></div><div class="bar" style="margin:8px 0 14px"><i style="width:'+Math.round(100*i/qs.length)+'%"></i></div><div class="q">'+q.p+'</div>';
   if(q.listen)o+='<div class="row" style="margin-bottom:10px"><button class="btn sec" data-s="'+esc(q.listen)+'">🔊 استمع</button><button class="btn sec" data-s="'+esc(q.listen)+'" data-r=".6">🐢 ببطء</button></div>';
@@ -184,7 +194,7 @@ function runQuiz(el,qs,opt){var i=0,ok=0;
   else if(q.k==="type"){var inp=$("#in");inp.focus();var f=function(){var v=inp.value.trim().toLowerCase().replace(/[.!?,]/g,""),t=q.ans.toLowerCase().replace(/[.!?,]/g,"");fin(v===t,q.ans)};$("#chk").onclick=f;inp.onkeydown=function(e){if(e.key==="Enter")f()}}
   else{var chosen=[];[].forEach.call(el.querySelectorAll("#pool .tok"),function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;b.style.opacity=.3;var a=document.createElement("button");a.className="tok";a.textContent=b.textContent;a.onclick=function(){a.remove();b.disabled=false;b.style.opacity=1;chosen.splice(chosen.indexOf(b),1)};$("#ans").appendChild(a);chosen.push(b)}});
    $("#chk").onclick=function(){var v=[].map.call(el.querySelectorAll("#ans .tok"),function(t){return t.textContent}).join(" ");fin(v===q.ans,q.ans)}}
-  function fin(good,correct,why,btn){if(q.done)return;q.done=1;if(good)ok++;if(opt.track)opt.track(i,good);if(q.w&&opt.srs)srsGrade(q.w,good);
+  function fin(good,correct,why,btn){if(q.done)return;q.done=1;if(good)ok++;missLog(q,good,correct,why);if(opt.track)opt.track(i,good);if(q.w&&opt.srs)srsGrade(q.w,good);
    if(q.k==="mcq"){[].forEach.call(el.querySelectorAll(".opt"),function(b,j){b.disabled=true;if(j===q.a)b.classList.add("ok");else if(b===btn)b.classList.add("bad")})}
    var fb=$("#fb");fb.innerHTML='<div class="fb '+(good?"ok":"bad")+'">'+(good?"✅ ممتاز!":"❌ الإجابة الصحيحة: ")+(good?"":'<span class="en">'+esc(correct)+'</span>')+(why?'<div style="font-weight:400;margin-top:4px">'+esc(why)+'</div>':"")+'</div><div style="height:10px"></div><button class="btn big" id="nq">'+(i+1>=qs.length?"النتيجة":"التالي")+'</button>';
    if(q.k!=="mcq"){var c=$("#chk");if(c)c.disabled=true;var ii=$("#in");if(ii)ii.disabled=true}
