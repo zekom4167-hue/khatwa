@@ -32,21 +32,30 @@ function nextLesson(){var st=startIdx();for(var i=0;i<LESSONS.length;i++){var x=
 var voices=[],vtimer=0,spToken=0;
 function loadVoices(){try{voices=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return /^en/i.test(v.lang)})}catch(e){}}
 if(window.speechSynthesis){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
-function hasTTS(){return !!(window.AndroidTTS||window.speechSynthesis)}
-window.__ttsDone=function(id){var f=cbs[id];if(f){delete cbs[id];f()}};var cbs={},cbN=0;
-function stopSpeech(){spToken++;try{if(window.AndroidTTS)AndroidTTS.stop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
-function speak(text,opt){opt=opt||{};var rate=(opt.rate||1)*(S.set.rate||1),done=opt.done;
- stopSpeech();var my=spToken;
- try{
-  if(window.AndroidTTS){var id=++cbN;cbs[id]=function(){if(done&&my===spToken)done()};AndroidTTS.speak(text,rate,id);return}
-  if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=Math.max(.3,Math.min(1.6,rate*.95));
+function hasTTS(){return true}
+window.__speak=function(t,o){speak(t,o)};window.__ttsDone=function(id){var f=cbs[id];if(f){delete cbs[id];f()}};var cbs={},cbN=0;
+var AC=null,curSrc=null,bufs={};
+function getAC(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")try{AC.resume()}catch(e){}return AC}
+function stopSpeech(){spToken++;try{if(curSrc){curSrc.onended=null;curSrc.stop();curSrc=null}}catch(e){}try{if(window.AndroidTTS)AndroidTTS.stop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function fileFor(text,slow){var id=window.AUDIO&&window.AUDIO[text];return id?"audio/"+(slow?"s_":"n_")+id+".mp3":null}
+function playFile(url,rate,my,done,fail){var ac=getAC();if(!ac){fail();return}
+ var go=function(buf){if(my!==spToken)return;try{var src=ac.createBufferSource();src.buffer=buf;var r=Math.max(.5,Math.min(1.6,rate));src.playbackRate.value=r;if(src.detune&&r!==1)src.detune.value=-1200*Math.log(r)/Math.LN2;src.connect(ac.destination);curSrc=src;src.onended=function(){if(curSrc===src)curSrc=null;if(my===spToken&&done)done()};src.start(0)}catch(e){fail()}};
+ if(bufs[url])return go(bufs[url]);
+ fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){return new Promise(function(res,rej){var p=ac.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})}).then(function(buf){bufs[url]=buf;go(buf)}).catch(function(){if(my===spToken)fail()})}
+function speak(text,opt){opt=opt||{};var rate=(opt.rate||1),done=opt.done;
+ stopSpeech();var my=spToken;var slow=rate<.8;var f=fileFor(text,slow);
+ var ttsRate=rate*(S.set.rate||1);
+ function tts(){try{
+  if(window.AndroidTTS){var id=++cbN;cbs[id]=function(){if(done&&my===spToken)done()};AndroidTTS.speak(text,ttsRate,id);return}
+  if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=Math.max(.3,Math.min(1.6,ttsRate*.95));
    var vs=voices.length?voices:(speechSynthesis.getVoices()||[]).filter(function(v){return /^en/i.test(v.lang)});
    var v=vs.filter(function(x){return x.name===S.set.voice})[0]||vs.filter(function(x){return /en-US/i.test(x.lang)})[0]||vs[0];if(v)u.voice=v;
    u.onend=function(){if(done&&my===spToken)done()};u.onerror=function(){if(done&&my===spToken)setTimeout(done,300)};
    speechSynthesis.speak(u);return}
  }catch(e){}
- if(done)setTimeout(done,600);
-}
+ if(done)setTimeout(done,600)}
+ if(f){playFile(f,(S.set.rate||1),my,done,tts);return}
+ tts()}
 function sp(btn){speak(btn.getAttribute("data-s"),{rate:btn.getAttribute("data-r")?+btn.getAttribute("data-r"):1})}
 function spk(t){return '<button class="ib" data-s="'+esc(t)+'" aria-label="نطق">🔊</button><button class="ib sl" data-s="'+esc(t)+'" data-r=".6" aria-label="نطق بطيء">🐢</button>'}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-s]");if(b){e.preventDefault();sp(b)}});
@@ -55,7 +64,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function ring(){var t=today(),x=S.daily[t]||0;return Math.min(100,Math.round(x/50*100))}
@@ -64,6 +73,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
+ h+='<a class="card lvl" href="#/alphabet"><div class="badge" style="background:#14b8a6;font-size:20px">Aa</div><div class="sp"><h3>الحروف والأصوات</h3><small>الأبجدية ونطق الأصوات الصعبة على الناطقين بالعربية</small></div></a>';
  if(first&&!S.start)h+='<a class="card lvl" href="#/place"><div class="badge" style="background:#8b5cf6">🎯</div><div class="sp"><h3>اختبار تحديد المستوى</h3><small>عارف شوية إنجليزي؟ ١٥ سؤالاً تحدد منين تبدأ.</small></div></a>';
  if(S.start&&S.start!=="A1")h+='<div class="card note">🎯 ابتدأت من المستوى '+S.start+' حسب اختبار تحديد المستوى. المستويات الأقل متاحة لو حبيت تراجعها.</div>';
  h+='<h2>المستويات</h2>'+LV.map(lvCard).join("")+'<p class="center note"><a href="#/news">ما الجديد في الإصدار '+(window.APPV||"")+'</a></p>';app.innerHTML=h}
@@ -156,6 +166,17 @@ function exam(h){nav("levels");var l=LV.filter(function(x){return x.id===h[1]})[
  runQuiz($("#ex"),qs,{srs:false,onEnd:function(sc,ok,n){var pass=sc>=70,prev=S.exam[l.id];S.exam[l.id]={score:Math.max(sc,prev?prev.score:0),passed:pass||(prev&&prev.passed)};if(pass)addXp(100);save();var ni=LV.indexOf(l)+1<LV.length?LV[LV.indexOf(l)+1]:null;
   $("#ex").innerHTML='<div class="card center"><div class="big-score" style="color:'+(pass?"var(--ok)":"var(--bad)")+'">'+sc+'%</div><h2>'+(pass?"🎓 اجتزت المستوى "+l.id+"!":"لم تصل لـ ٧٠٪ بعد")+'</h2><p class="note">'+ok+' من '+n+(pass?" • +100 نقطة":" • راجع الدروس وحاول مجدداً")+'</p></div>'+(pass&&ni?'<a class="btn big" href="#/level/'+ni.id+'">ابدأ المستوى '+ni.id+'</a>':'')+'<div style="height:10px"></div><a class="btn sec big" href="#/level/'+l.id+'">رجوع للمستوى</a>';stat()}})}
 
+
+// ---------- alphabet & sounds ----------
+function alphabet(h){nav("levels");var A=window.ALPHA||[],So=window.SOUNDS||[];
+ var o='<div class="row"><a href="#/levels" class="btn sec sm">→ المستويات</a></div><h2>🔤 الحروف والأصوات</h2><div class="card"><h3>الحروف الإنجليزية (٢٦)</h3><p class="note">اضغط على أي حرف لتسمع اسمه وكلمة مثال.</p><div id="ag" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr">'+A.map(function(a,i){return '<button class="opt" data-i="'+i+'" style="text-align:center;padding:8px"><b style="font-size:24px;color:var(--b)">'+a[0]+' '+a[0].toLowerCase()+'</b><br><small class="en">'+a[2]+'</small></button>'}).join("")+'</div><div style="height:10px"></div><button class="btn sec" id="aall">▶️ استمع للحروف كلها</button></div>';
+ o+='<div class="card"><h3>أصوات صعبة على الناطق بالعربية</h3>'+So.map(function(s){return '<div class="vw"><div class="sp"><div class="w en">'+s[0]+' <small style="color:#64748b">'+s[1]+'</small></div><div class="a en" style="direction:ltr">'+s[2]+'</div><div class="a">'+esc(s[3])+'</div></div>'+spk(s[2].split(",")[0])+'</div>'}).join("")+'</div>';
+ o+='<button class="btn big" id="aq">✏️ تدريب الحروف</button><div id="aqw"></div>';app.innerHTML=o;
+ [].forEach.call(app.querySelectorAll("#ag .opt"),function(b){b.onclick=function(){var a=A[+b.getAttribute("data-i")];speak(a[1]+". "+a[0]+" for "+a[2],{rate:.8})}});
+ $("#aall").onclick=function(){var i=0;function n(){if(i>=A.length||!$("#aall"))return;var a=A[i++];speak(a[1]+". "+a[2],{rate:.75,done:function(){setTimeout(n,300)}})}n()};
+ $("#aq").onclick=function(){var qs=[];pick(A,6).forEach(function(a){var d=pick(A.filter(function(x){return x[0]!==a[0]}),3).map(function(x){return x[0]});var op=shuffle([a[0]].concat(d));qs.push({k:"mcq",p:"استمع: ما الحرف؟",o:op,a:op.indexOf(a[0]),listen:a[1],en:1})});
+  pick(A,4).forEach(function(a){qs.push({k:"type",p:"استمع واكتب الكلمة (مثال الحرف "+a[0]+")",ans:a[2],sp:a[2]})});
+  $("#aq").style.display="none";runQuiz($("#aqw"),shuffle(qs),{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#aqw").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+'</p><a class="btn" href="#/alphabet" onclick="setTimeout(function(){location.reload()},0)">مرة أخرى</a></div>'}})}}
 // ---------- placement ----------
 function place(){nav("home");var qs=[],byLv=LV.map(function(l){var all=[];l.lessons.forEach(function(x){x.q.forEach(function(q){all.push(mkHand(q))})});return pick(all,3)});
  byLv.forEach(function(a){qs=qs.concat(a)});
