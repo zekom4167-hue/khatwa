@@ -239,7 +239,7 @@ function pairs(){nav("levels");var P=window.PAIRS||[];
 // ---------- placement ----------
 function place(){nav("home");var qs=[],byLv=LV.map(function(l){var all=[];l.lessons.forEach(function(x){x.q.forEach(function(q){all.push(mkHand(q))})});return pick(all,3)});
  byLv.forEach(function(a){qs=qs.concat(a)});
- app.innerHTML='<h2>🎯 اختبار تحديد المستوى</h2><p class="note">١٥ سؤالاً من سهل لصعب. جاوب بأفضل ما عندك ولا تخمّن لو مش عارف: تخطَّ باختيار أي إجابة.</p><div id="pt"></div>';
+ app.innerHTML='<h2>🎯 اختبار تحديد المستوى</h2><p class="note">١٨ سؤالاً من سهل لصعب. جاوب بأفضل ما عندك ولا تخمّن لو مش عارف: تخطَّ باختيار أي إجابة.</p><div id="pt"></div>';
  var res=[];var i0=0;
  var wrap=qs.map(function(q,i){return q});
  runQuiz($("#pt"),wrap,{srs:false,track:function(i,good){res[i]=good},onEnd:function(sc,ok,n){var lvl=0;for(var l=0;l<LV.length;l++){var c=0;for(var k=0;k<3;k++)if(res[l*3+k])c++;if(c>=2)lvl=l+1;else break}
