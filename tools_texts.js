@@ -1,0 +1,14 @@
+global.window={};const fs=require('fs');
+for(const f of fs.readdirSync('docs/data'))if(/^(a1|a2|b1|b2|c1|alphabet|dialogues|extra\d*|verbs|pairs|reading\d*|more[12])\.js$/.test(f))try{require('./docs/data/'+f)}catch(e){console.error(f,e.message)}
+try{require('./docs/data/c2.js');require('./docs/data/more3.js');require('./docs/data/more4.js');require('./docs/data/more5.js');require('./docs/data/more6.js');require('./docs/data/more7.js');require('./docs/data/more8.js');require('./docs/data/more9.js');require('./docs/data/more10.js')}catch(e){console.error('c2',e.message)}
+const T=new Set();
+for(const l of window.DATA||[])for(const x of l.lessons){x.v.forEach(w=>T.add(w[0]));x.g.ex.forEach(e=>T.add(e[0]));(x.dlg||[]).forEach(d=>T.add(d[1]));(x.read?[x.read.en]:[]).forEach(t=>T.add(t))}
+for(const k in (window.DLG||{}))window.DLG[k].forEach(l=>T.add(l[1]));
+for(const a of window.ALPHA||[]){T.add(a[1]);T.add(a[2]);T.add(a[1]+". "+a[0]+" for "+a[2]);T.add(a[1]+". "+a[2])}
+for(const s of window.SOUNDS||[])s[2].split(",").forEach(w=>T.add(w.trim()));
+for(const x of window.EXTRA_TEXTS||[])T.add(x);
+// video-slide lines
+for(const l of window.DATA||[])for(const x of l.lessons){T.add(x.en);}
+T.add("Well done! See you in the next lesson.");T.add("Hello! This is how I sound.");
+for(const r of window.READ||[])T.add(r[4]);
+fs.writeFileSync('/tmp/texts.json',JSON.stringify([...T]));console.log(T.size);
