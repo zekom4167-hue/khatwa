@@ -1,0 +1,16 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.mp3')?'audio/mpeg':'text/html'});r.end(d)}})}).listen(8241);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[],audio=[];
+pg.on('pageerror',e=>errs.push('PE: '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('C: '+m.text())});
+pg.on('response',r=>{const u=r.url();if(u.includes('/audio/'))audio.push(r.status()+' '+u.split('/').pop())});
+await pg.goto('http://localhost:8241/index.html#/lesson/a1-1/vocab');await new Promise(r=>setTimeout(r,2500));
+const btns=await pg.$$('button[data-s]');
+if(btns[0])await btns[0].click();
+await new Promise(r=>setTimeout(r,1800));
+const slow=await pg.$$('button[data-r]');
+if(slow[0])await slow[0].click();
+await new Promise(r=>setTimeout(r,2000));
+console.log('AUDIO_REQ:',JSON.stringify(audio));
+console.log('ERRS:',errs);
+await b.close();process.exit()})();

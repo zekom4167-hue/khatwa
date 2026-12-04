@@ -1,0 +1,15 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.jpg')?'image/jpeg':f.endsWith('.png')?'image/png':'text/html'});r.end(d)}})}).listen(8140);
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});const pg=await b.newPage();await pg.setViewport({width:540,height:960,deviceScaleFactor:2});
+const U='http://localhost:8140/index.html';
+await pg.goto(U+'#/');await W(1200);await pg.screenshot({path:'/tmp/promo/1.png'});await W(500);
+await pg.evaluate(()=>{var d={};['a1-1','a1-2','a1-3','a1-4','a1-5','a1-6','a2-1','a2-2','a2-3'].forEach(i=>d[i]={score:90,date:'2026-12-04'});var srs={};var ws=(window.DATA[0].lessons.slice(0,6).concat(window.DATA[1].lessons.slice(0,3))).reduce((a,l)=>a.concat(l.v.map(w=>w[0])),[]);ws.forEach((w,i)=>srs[w]={box:i%3?2:4,due:99999});var fav={hello:1,thanks:1,goodbye:1,rice:1,bread:1};localStorage.setItem('khatwa.v1',JSON.stringify({xp:640,streak:8,last:'2026-12-04',done:d,exam:{A1:{score:85,passed:true}},srs:srs,daily:{'2026-12-04':40},set:{rate:1,voice:''},seen:{},fav:fav,rd:{'r-b1-1':3}}))});
+await pg.goto(U+'#/levels');await pg.reload();await W(3800);
+await pg.goto(U+'#/levels');await W(600);await pg.screenshot({path:'/tmp/promo/2.png'});
+await pg.goto(U+'#/lesson/a1-1/vocab');await W(600);await pg.screenshot({path:'/tmp/promo/3.png'});
+await pg.goto(U+'#/lesson/a1-1/quiz');await W(500);await pg.evaluate(()=>document.querySelector('#go').click());await W(500);await pg.screenshot({path:'/tmp/promo/4.png'});
+await pg.goto(U+'#/read/r-b1-1');await W(600);await pg.evaluate(()=>{document.querySelectorAll('.rq').forEach(b=>{if(b.dataset.j==="1")b.click()})});await W(300);await pg.evaluate(()=>window.scrollTo(0,0));await pg.screenshot({path:'/tmp/promo/5.png'});
+await pg.evaluate(()=>{var s=JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])||'{}')});
+await pg.goto(U+'#/progress');await W(600);await pg.evaluate(()=>window.scrollTo(0,150));await W(200);await pg.screenshot({path:'/tmp/promo/6.png'});
+process.exit()})();
