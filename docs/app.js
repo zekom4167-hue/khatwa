@@ -12,7 +12,7 @@ function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+
 // ---------- state ----------
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
- S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};}
+ S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function touch(){var t=today();if(S.last!==t){if(S.last&&dayNum(t)-dayNum(S.last)===1)S.streak++;else S.streak=1;S.last=t}save();}
 function addXp(n){S.xp+=n;S.daily[today()]=(S.daily[today()]||0)+n;touch();stat()}
@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -77,6 +77,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<div class="card goalrow"><b>الهدف اليومي</b><span>'+[30,50,100,200].map(function(n){return '<button class="gchip'+(goal()===n?" on":"")+'" onclick="setGoal('+n+')">'+n+'</button>'}).join("")+'</span></div>';
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
+ h+='<a class="card lvl" href="#/read"><div class="badge" style="background:#8b5cf6">📖</div><div class="sp"><h3>القراءة والفهم</h3><small>'+(window.READ||[]).length+' نصوص بأسئلة وصوت</small></div></a>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
  h+='<div class="row" style="margin-bottom:14px"><a class="btn sec sp" href="#/verbs">🔁 الأفعال الشاذة</a><a class="btn sec sp" href="#/pairs">👂 تمييز الأصوات</a></div>';
  h+='<a class="card lvl" href="#/alphabet"><div class="badge" style="background:#14b8a6;font-size:20px">Aa</div><div class="sp"><h3>الحروف والأصوات</h3><small>الأبجدية ونطق الأصوات الصعبة على الناطقين بالعربية</small></div></a>';
@@ -103,6 +104,16 @@ function lesson(h){nav("levels");var x=LMAP[h[1]];if(!x)return levels();var step
 function nextBtn(x,to,label){return '<a class="btn big" style="margin-top:6px" href="#/lesson/'+x.id+'/'+to+'">'+label+' ←</a>'}
 function favBtn(t){return '<button class="ib fv'+(S.fav[t]?" on":"")+'" data-f="'+esc(t)+'" aria-label="مفضلة">'+(S.fav[t]?"★":"☆")+'</button>'}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-f]");if(!b)return;var t=b.getAttribute("data-f");if(S.fav[t])delete S.fav[t];else S.fav[t]=1;save();if(b.classList.contains("rm")){go();return}b.classList.toggle("on",!!S.fav[t]);b.textContent=S.fav[t]?"★":"☆"});
+function read(h){nav("home");var id=h[1];var R=window.READ||[];
+ if(!id){var o='<h2>📖 القراءة والفهم</h2><p class="note">اقرأ النص، استمع له، ثم أجب عن أسئلة الفهم.</p>';R.forEach(function(r){var d=S.rd[r[0]];o+='<a class="card lvl" href="#/read/'+r[0]+'"><div class="badge" style="background:'+lvColor(r[1])+'">'+r[1]+'</div><div class="sp"><h3 class="en">'+esc(r[2])+'</h3><small>'+esc(r[3])+(d!=null?" • أفضل نتيجة "+d+"/3":"")+'</small></div></a>'});app.innerHTML=o;return}
+ var r=R.filter(function(x){return x[0]===id})[0];if(!r){app.innerHTML='<div class="card">النص غير موجود. <a href="#/read">رجوع</a></div>';return}
+ var o='<h2 class="en">'+esc(r[2])+'</h2><div class="card"><p class="en" style="display:block;line-height:2;font-size:18px;direction:ltr;text-align:left">'+esc(r[4])+'</p><div class="row"><button class="btn sec" data-s="'+esc(r[4])+'">🔊 استمع</button><button class="btn sec" data-s="'+esc(r[4])+'" data-r=".6">🐢 ببطء</button></div></div><div id="qs">';
+ r[5].forEach(function(q,i){o+='<div class="card" data-i="'+i+'"><b>'+(i+1)+'. '+esc(q[0])+'</b>'+q[1].map(function(t,j){return '<button class="opt rq en" style="display:block;width:100%;margin-top:8px;direction:ltr" data-q="'+i+'" data-j="'+j+'">'+esc(t)+'</button>'}).join("")+'</div>'});
+ o+='</div><div class="card center" id="rres" style="display:none"></div><a class="btn sec" href="#/read">رجوع للنصوص</a>';app.innerHTML=o;
+ var ans={},n=0,ok=0;
+ [].forEach.call(document.querySelectorAll(".rq"),function(b){b.onclick=function(){var i=+b.getAttribute("data-q"),j=+b.getAttribute("data-j");if(ans[i]!=null)return;ans[i]=j;n++;var good=r[5][i][2]===j;if(good)ok++;b.style.borderColor=good?"#16a34a":"#dc2626";b.style.background=good?"#dcfce7":"#fee2e2";if(!good){var c=document.querySelector('.rq[data-q="'+i+'"][data-j="'+r[5][i][2]+'"]');c.style.borderColor="#16a34a";c.style.background="#dcfce7"}
+  if(n===r[5].length){var prev=S.rd[id];if(prev==null||ok>prev)S.rd[id]=ok;addXp(ok*5);var e=$("#rres");e.style.display="block";e.innerHTML='<h3>'+ok+' / '+r[5].length+(ok===r[5].length?" 🎉 ممتاز!":"")+'</h3><p class="note">+'+ok*5+' نقطة</p>'}}})
+}
 function fav(){nav("progress");var ks=Object.keys(S.fav);var o='<h2>⭐ كلماتي المفضلة ('+ks.length+')</h2>';if(!ks.length)o+='<div class="card center"><p>لسه مفيش كلمات. اضغط ☆ جنب أي كلمة في المفردات لإضافتها هنا.</p></div>';else o+='<div class="card">'+ks.map(function(k){var w=WORDS[k];return '<div class="vw"><div class="sp"><div class="w">'+en(k)+'</div><div class="a">'+esc(w?w.ar:"")+'</div></div><button class="ib fv on rm" data-f="'+esc(k)+'" aria-label="إزالة">★</button>'+spk(k)+'</div>'}).join("")+'</div>';o+='<a class="btn sec" href="#/progress">رجوع</a>';app.innerHTML=o}
 function stepVocab(x,el){var o='<div class="card"><h3>كلمات الدرس ('+x.v.length+')</h3><p class="note">اضغط 🔊 للنطق الطبيعي و🐢 للنطق البطيء. كررها بصوت عالٍ.</p>'+x.v.map(function(w){return '<div class="vw"><div class="sp"><div class="w">'+en(w[0])+'</div><div class="a">'+esc(w[1])+'</div></div>'+favBtn(w[0])+spk(w[0])+'</div>'}).join("")+'</div>';
  o+='<button class="btn sec big" id="all">▶️ استمع لكل الكلمات</button><div style="height:10px"></div>'+nextBtn(x,"grammar","القاعدة");el.innerHTML=o;
