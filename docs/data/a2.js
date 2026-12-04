@@ -16,7 +16,7 @@ v:[["price","سعر"],["cheap","رخيص"],["expensive","غالي"],["sell","ي�
 g:{t:"How much / How many وعدّاد / غير معدود",b:"<p><b>How much</b> للأشياء غير المعدودة (water, money) وللسعر: How much is this shirt؟</p><p><b>How many</b> للمعدودة بصيغة الجمع: How many books do you have؟</p><p>غير المعدودة (لا تأخذ s ولا a/an): water, rice, money, bread, information. نقيسها بوحدات: a <b>bottle of</b> water, a <b>kilo of</b> rice.</p><p class='tip'>💡 <b>a lot of</b> تصلح للاثنين، لكن much/many غالباً في النفي والسؤال.</p>",
 ex:[["How much is this bag?","بكم هذه الحقيبة؟"],["How many apples do you want?","كم تفاحة تريد؟"],["It is too expensive.","هذا غالي جداً."],["Can I pay by card?","هل أستطيع الدفع بالبطاقة؟"],["I don't have much money.","ليس معي مال كثير."]]},
 q:[["How ___ water do you drink?",["many","much","a"],1,"water غير معدود: much."],["How ___ brothers have you got?",["much","many","some"],1,"معدود جمع: many."],["Which is uncountable?",["book","money","chair"],1,"money غير معدود."],["a ___ of rice",["kilo","kilos","many"],0,"a kilo of rice."]],
-vid:[]},
+vid:["7fQRIXvl5Hs"]},
 {id:"a2-4",t:"الاتجاهات والأماكن",en:"Directions & Places",
 v:[["left","يسار"],["right","يمين"],["straight","مستقيم"],["near","قريب"],["far","بعيد"],["corner","ناصية"],["map","خريطة"],["bank","بنك"],["hospital","مستشفى"],["station","محطة"],["bridge","كوبري / جسر"],["turn","يلف / ينعطف"]],
 g:{t:"فعل الأمر وحروف المكان",b:"<p><b>فعل الأمر (Imperative)</b>: الفعل وحده بدون فاعل: <b>Turn</b> left. <b>Go</b> straight. والنفي بـ <b>Don't</b>: <b>Don't</b> turn right.</p><p><b>حروف المكان</b>: <b>in</b> (داخل)، <b>on</b> (فوق ملامس)، <b>at</b> (عند نقطة)، <b>next to</b> (بجانب)، <b>between</b> (بين)، <b>opposite</b> (مقابل)، <b>behind</b> (خلف)، <b>in front of</b> (أمام).</p>",
@@ -34,5 +34,5 @@ v:[["big","كبير"],["tall","طويل"],["fast","سريع"],["slow","بطيء"
 g:{t:"المقارنة والتفضيل",b:"<p><b>الصفة القصيرة</b>: +er للمقارنة (than) و the +est للتفضيل: tall → tall<b>er than</b> → the tall<b>est</b>. (big → bi<b>gg</b>er, easy → eas<b>ier</b>).</p><p><b>الصفة الطويلة</b> (٣ مقاطع أو أكثر وكثير من اثنين): <b>more</b> expensive than → <b>the most</b> expensive.</p><p><b>شاذة</b>: good → <b>better</b> → <b>the best</b>، bad → <b>worse</b> → <b>the worst</b>.</p><p>للتساوي: <b>as ... as</b>: He is <b>as tall as</b> me.</p>",
 ex:[["Cairo is bigger than Tanta.","القاهرة أكبر من طنطا."],["This exam is easier than that one.","هذا الاختبار أسهل من ذاك."],["She is the tallest in the class.","هي الأطول في الفصل."],["This phone is more expensive.","هذا الهاتف أغلى."],["My car is as fast as yours.","سيارتي سريعة مثل سيارتك."]]},
 q:[["My bag is ___ than yours.",["heavy","heavier","more heavy"],1,"صفة قصيرة تنتهي بـ y: heavier."],["This is the ___ film I have seen. (good)",["better","best","goodest"],1,"the best."],["This book is ___ interesting than that one.",["more","most","very"],0,"more + صفة طويلة."],["He runs ___ than me.",["fast","faster","fastest"],1,"المقارنة: faster."]],
-vid:[]}
+vid:["FAhpT7BH7GE"]}
 ]});

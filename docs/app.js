@@ -26,7 +26,8 @@ function totalPct(){return Math.round(100*LESSONS.filter(function(x){return S.do
 function dueWords(){var d=dayNum(today());return Object.keys(S.srs).filter(function(k){return S.srs[k].due<=d&&WORDS[k]})}
 function srsAdd(w){if(!S.srs[w]){S.srs[w]={box:0,due:dayNum(today())+1}}}
 function srsGrade(w,ok){var s=S.srs[w]||(S.srs[w]={box:0,due:0});s.box=ok?Math.min(s.box+1,INT.length-1):0;s.due=dayNum(today())+Math.max(INT[s.box],ok?1:0);save()}
-function nextLesson(){for(var i=0;i<LESSONS.length;i++)if(!S.done[LESSONS[i].id])return LESSONS[i];return null}
+function startIdx(){var n=0;for(var i=0;i<LV.length;i++)if(LV[i].id===S.start)n=i;return n}
+function nextLesson(){var st=startIdx();for(var i=0;i<LESSONS.length;i++){var x=LESSONS[i];if(LV.map(function(l){return l.id}).indexOf(x.lv)<st)continue;if(!S.done[x.id])return x}return null}
 // ---------- speech ----------
 var voices=[],vtimer=0,spToken=0;
 function loadVoices(){try{voices=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return /^en/i.test(v.lang)})}catch(e){}}
@@ -54,7 +55,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function ring(){var t=today(),x=S.daily[t]||0;return Math.min(100,Math.round(x/50*100))}
@@ -63,7 +64,9 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  if(nl)h+='<a class="card lvl" href="#/lesson/'+nl.id+'"><div class="badge" style="background:'+lvColor(nl.lv)+'">'+nl.lv+'</div><div class="sp"><small>'+(first?"أول درس":"الدرس التالي")+'</small><h3>'+esc(nl.t)+'</h3><small class="en">'+esc(nl.en)+'</small></div><span class="btn sm">'+(first?"ابدأ":"تابع")+'</span></a>';
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
- h+='<h2>المستويات</h2>'+LV.map(lvCard).join("");app.innerHTML=h}
+ if(first&&!S.start)h+='<a class="card lvl" href="#/place"><div class="badge" style="background:#8b5cf6">🎯</div><div class="sp"><h3>اختبار تحديد المستوى</h3><small>عارف شوية إنجليزي؟ ١٥ سؤالاً تحدد منين تبدأ.</small></div></a>';
+ if(S.start&&S.start!=="A1")h+='<div class="card note">🎯 ابتدأت من المستوى '+S.start+' حسب اختبار تحديد المستوى. المستويات الأقل متاحة لو حبيت تراجعها.</div>';
+ h+='<h2>المستويات</h2>'+LV.map(lvCard).join("")+'<p class="center note"><a href="#/news">ما الجديد في الإصدار '+(window.APPV||"")+'</a></p>';app.innerHTML=h}
 function lvColor(id){for(var i=0;i<LV.length;i++)if(LV[i].id===id)return LV[i].color}
 function lvCard(l){return '<a class="card lvl" href="#/level/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+' <small class="en">'+l.en+'</small></h3><small>'+l.desc+'</small><div class="bar"><i style="width:'+pct(l)+'%"></i></div><small>'+lvDone(l)+' / '+l.lessons.length+' دروس'+(S.exam[l.id]&&S.exam[l.id].passed?" • ✅ اجتزت الاختبار":"")+'</small></div></a>'}
 function levels(){nav("levels");app.innerHTML='<h2>المستويات</h2>'+LV.map(lvCard).join("")}
@@ -96,7 +99,7 @@ function stepVideo(x,el){var sl=slidesFor(x),i=0,playing=false,tk=0;
  var vids=(x.vid||[]).filter(function(id){return VID[id]});
  o+='<div class="card"><h3>📺 فيديوهات تعليمية موثوقة</h3>'+(vids.length?vids.map(function(id){var m=VID[id];return '<div class="vid" data-v="'+id+'"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" onerror="this.style.display=\'none\'"><button class="play" aria-label="تشغيل">▶</button></div><div class="vmeta"><b class="en">'+esc(m.t)+'</b><br>القناة: <span class="en">'+esc(m.c)+'</span> • <a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">افتح على يوتيوب</a></div>'}).join("")+'<p class="note">لو الفيديو لم يفتح (إنترنت ضعيف أو غير متاح)، أكمل بالدرس المكتوب وفيديو خطوة بالأعلى.</p>':'<p class="note">لا يوجد فيديو خارجي لهذا الدرس. فيديو خطوة بالأعلى يغطي النطق كاملاً.</p>')+'</div>'+nextBtn(x,"practice","ابدأ التدريب");el.innerHTML=o;
  [].forEach.call(el.querySelectorAll(".vid"),function(v){v.onclick=function(){var id=v.getAttribute("data-v");v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1" allow="accelerometer;autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';v.onclick=null}});
- function draw(){var s=sl[i];$("#sld").innerHTML='<div class="slide"><div class="lab">'+s.lab+'</div><div class="big en" style="'+(s.small?"font-size:clamp(22px,6vw,38px)":"")+'">'+esc(s.big)+'</div><div class="ar">'+esc(s.ar)+'</div></div>';$("#sp").style.width=Math.round(100*(i+1)/sl.length)+"%";$("#cn").textContent=(i+1)+" / "+sl.length}
+ function draw(){var s=sl[i];$("#sld").innerHTML='<div class="slide"><div class="lab">'+s.lab+'</div><div class="big en" style="'+(s.small?"font-size:clamp(22px,6vw,38px)":"")+'">'+esc(s.big)+'</div><div class="ar">'+esc(s.ar)+'</div></div>';$("#sp").style.width=Math.round(100*(i+1)/sl.length)+"%";$("#cn").innerHTML='<span class="en">'+(i+1)+" / "+sl.length+"</span>"}
  function play(my){if(my!==tk||!playing)return;var s=sl[i];draw();speak(s.say,{rate:s.rate,done:function(){if(my!==tk||!playing)return;var nx=function(){if(my!==tk||!playing)return;if(i<sl.length-1){i++;play(my)}else{playing=false;$("#pl").textContent="🔁 إعادة"}};
   if(s.again)setTimeout(function(){if(my!==tk||!playing)return;speak(s.say,{rate:1,done:function(){setTimeout(nx,500)}})},500);else setTimeout(nx,600)}})}
  function start(){playing=true;tk++;$("#pl").textContent="⏸ إيقاف";play(tk)}
@@ -126,7 +129,7 @@ function runQuiz(el,qs,opt){var i=0,ok=0;
   else if(q.k==="type"){var inp=$("#in");inp.focus();var f=function(){var v=inp.value.trim().toLowerCase().replace(/[.!?,]/g,""),t=q.ans.toLowerCase().replace(/[.!?,]/g,"");fin(v===t,q.ans)};$("#chk").onclick=f;inp.onkeydown=function(e){if(e.key==="Enter")f()}}
   else{var chosen=[];[].forEach.call(el.querySelectorAll("#pool .tok"),function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;b.style.opacity=.3;var a=document.createElement("button");a.className="tok";a.textContent=b.textContent;a.onclick=function(){a.remove();b.disabled=false;b.style.opacity=1;chosen.splice(chosen.indexOf(b),1)};$("#ans").appendChild(a);chosen.push(b)}});
    $("#chk").onclick=function(){var v=[].map.call(el.querySelectorAll("#ans .tok"),function(t){return t.textContent}).join(" ");fin(v===q.ans,q.ans)}}
-  function fin(good,correct,why,btn){if(q.done)return;q.done=1;if(good)ok++;if(q.w&&opt.srs)srsGrade(q.w,good);
+  function fin(good,correct,why,btn){if(q.done)return;q.done=1;if(good)ok++;if(opt.track)opt.track(i,good);if(q.w&&opt.srs)srsGrade(q.w,good);
    if(q.k==="mcq"){[].forEach.call(el.querySelectorAll(".opt"),function(b,j){b.disabled=true;if(j===q.a)b.classList.add("ok");else if(b===btn)b.classList.add("bad")})}
    var fb=$("#fb");fb.innerHTML='<div class="fb '+(good?"ok":"bad")+'">'+(good?"✅ ممتاز!":"❌ الإجابة الصحيحة: ")+(good?"":'<span class="en">'+esc(correct)+'</span>')+(why?'<div style="font-weight:400;margin-top:4px">'+esc(why)+'</div>':"")+'</div><div style="height:10px"></div><button class="btn big" id="nq">'+(i+1>=qs.length?"النتيجة":"التالي")+'</button>';
    if(q.k!=="mcq"){var c=$("#chk");if(c)c.disabled=true;var ii=$("#in");if(ii)ii.disabled=true}
@@ -152,13 +155,24 @@ function exam(h){nav("levels");var l=LV.filter(function(x){return x.id===h[1]})[
  app.innerHTML='<h2>🏁 اختبار المستوى '+l.id+'</h2><div id="ex"></div>';
  runQuiz($("#ex"),qs,{srs:false,onEnd:function(sc,ok,n){var pass=sc>=70,prev=S.exam[l.id];S.exam[l.id]={score:Math.max(sc,prev?prev.score:0),passed:pass||(prev&&prev.passed)};if(pass)addXp(100);save();var ni=LV.indexOf(l)+1<LV.length?LV[LV.indexOf(l)+1]:null;
   $("#ex").innerHTML='<div class="card center"><div class="big-score" style="color:'+(pass?"var(--ok)":"var(--bad)")+'">'+sc+'%</div><h2>'+(pass?"🎓 اجتزت المستوى "+l.id+"!":"لم تصل لـ ٧٠٪ بعد")+'</h2><p class="note">'+ok+' من '+n+(pass?" • +100 نقطة":" • راجع الدروس وحاول مجدداً")+'</p></div>'+(pass&&ni?'<a class="btn big" href="#/level/'+ni.id+'">ابدأ المستوى '+ni.id+'</a>':'')+'<div style="height:10px"></div><a class="btn sec big" href="#/level/'+l.id+'">رجوع للمستوى</a>';stat()}})}
+
+// ---------- placement ----------
+function place(){nav("home");var qs=[],byLv=LV.map(function(l){var all=[];l.lessons.forEach(function(x){x.q.forEach(function(q){all.push(mkHand(q))})});return pick(all,3)});
+ byLv.forEach(function(a){qs=qs.concat(a)});
+ app.innerHTML='<h2>🎯 اختبار تحديد المستوى</h2><p class="note">١٥ سؤالاً من سهل لصعب. جاوب بأفضل ما عندك ولا تخمّن لو مش عارف: تخطَّ باختيار أي إجابة.</p><div id="pt"></div>';
+ var res=[];var i0=0;
+ var wrap=qs.map(function(q,i){return q});
+ runQuiz($("#pt"),wrap,{srs:false,track:function(i,good){res[i]=good},onEnd:function(sc,ok,n){var lvl=0;for(var l=0;l<LV.length;l++){var c=0;for(var k=0;k<3;k++)if(res[l*3+k])c++;if(c>=2)lvl=l+1;else break}
+  var rec=LV[Math.min(lvl,LV.length-1)];if(lvl>=LV.length)rec=LV[LV.length-1];S.start=rec.id;save();
+  $("#pt").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><h2>مستواك المقترح: '+rec.id+' • '+rec.name+'</h2><p class="note">الاختبار تقديري. تقدر تدخل أي مستوى من صفحة المستويات.</p></div><a class="btn big" href="#/level/'+rec.id+'">ابدأ من '+rec.id+'</a>'}})}
+function news(){nav("home");app.innerHTML='<h2>ما الجديد</h2>'+(window.CHANGES||[]).map(function(c){return '<div class="card"><b class="en">v'+c[0]+'</b><p style="margin:.3em 0 0">'+esc(c[1])+'</p></div>'}).join("")}
 // ---------- progress ----------
 function progress(){nav("progress");var learned=Object.keys(S.srs).length,mast=Object.keys(S.srs).filter(function(k){return S.srs[k].box>=4}).length,vs=hasTTS()?"":"";
  var o='<h2>📊 تقدمي</h2><div class="card"><div class="row"><b>التقدم الكلي</b><span class="sp"></span><b>'+totalPct()+'%</b></div><div class="bar" style="margin-top:8px"><i style="width:'+totalPct()+'%"></i></div></div><div class="stats"><div class="stat"><b>'+S.streak+'</b>أيام متتالية 🔥</div><div class="stat"><b>'+S.xp+'</b>نقاط ⭐</div><div class="stat"><b>'+learned+'</b>كلمة في المراجعة</div><div class="stat"><b>'+mast+'</b>كلمة متقنة</div></div><div style="height:14px"></div>';
  o+=LV.map(function(l){var e=S.exam[l.id];return '<div class="card"><div class="row"><b>'+l.id+' • '+l.name+'</b><span class="sp"></span><span class="note">'+lvDone(l)+'/'+l.lessons.length+(e?" • اختبار "+e.score+"%"+(e.passed?" ✅":""):"")+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pct(l)+'%;background:'+l.color+'"></i></div></div>'}).join("");
  var vs2=(window.AndroidTTS?[]:voices);
  o+='<div class="card"><h3>⚙️ الإعدادات</h3><label>سرعة النطق: <span id="rv">'+S.set.rate+'</span>×</label><input type="range" id="rate" min="0.6" max="1.4" step="0.1" value="'+S.set.rate+'">'+(vs2.length>1?'<label>الصوت</label><select id="voice"><option value="">تلقائي</option>'+vs2.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.set.voice===v.name?" selected":"")+'>'+esc(v.name)+' ('+v.lang+')</option>'}).join("")+'</select>':'')+'<div style="height:10px"></div><button class="btn sec" data-s="Hello! This is how I sound.">🔊 جرّب الصوت</button> <button class="btn sec" id="exp">💾 نسخة احتياطية</button> <button class="btn sec" id="imp">📥 استرجاع</button> <button class="btn sec" id="rst" style="color:var(--bad)">حذف التقدم</button><textarea id="bk" style="display:none;width:100%;height:90px;margin-top:10px;direction:ltr"></textarea></div>';
- app.innerHTML=o;$("#rate").oninput=function(){S.set.rate=+this.value;$("#rv").textContent=S.set.rate;save()};var vv=$("#voice");if(vv)vv.onchange=function(){S.set.voice=this.value;save()};
+ o+='<p class="center note">خطوة v'+(window.APPV||"")+' • <a href="#/news">ما الجديد</a> • <a href="#/place">اختبار المستوى</a></p>';app.innerHTML=o;$("#rate").oninput=function(){S.set.rate=+this.value;$("#rv").textContent=S.set.rate;save()};var vv=$("#voice");if(vv)vv.onchange=function(){S.set.voice=this.value;save()};
  $("#exp").onclick=function(){var t=$("#bk");t.style.display="block";t.value=JSON.stringify(S);t.select();try{document.execCommand("copy")}catch(e){}};
  $("#imp").onclick=function(){var t=$("#bk");if(t.style.display!=="block"){t.style.display="block";t.value="";t.placeholder="الصق النسخة الاحتياطية هنا ثم اضغط استرجاع مرة أخرى";return}try{var d=JSON.parse(t.value);if(d&&typeof d.xp==="number"){localStorage.setItem(LS,JSON.stringify(d));load();alert("تم الاسترجاع");go()}}catch(e){alert("نص غير صالح")}};
  $("#rst").onclick=function(){if(confirm("حذف كل تقدمك نهائياً؟")){localStorage.removeItem(LS);load();go()}}}
