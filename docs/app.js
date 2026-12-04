@@ -37,7 +37,7 @@ window.__speak=function(t,o){speak(t,o)};window.__ttsDone=function(id){var f=cbs
 var AC=null,curSrc=null,bufs={};
 function getAC(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")try{AC.resume()}catch(e){}return AC}
 function stopSpeech(){spToken++;try{if(curSrc){curSrc.onended=null;curSrc.stop();curSrc=null}}catch(e){}try{if(window.AndroidTTS)AndroidTTS.stop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
-function fileFor(text,slow){var id=window.AUDIO&&window.AUDIO[text];return id?"audio/"+(slow?"s_":"n_")+id+".mp3":null}
+function fileFor(text,slow){var id=window.AUDIO&&window.AUDIO[text];return id?"audio/n_"+id+".mp3":null}
 function playFile(url,rate,my,done,fail){var ac=getAC();if(!ac){fail();return}
  var go=function(buf){if(my!==spToken)return;try{var src=ac.createBufferSource();src.buffer=buf;var r=Math.max(.5,Math.min(1.6,rate));src.playbackRate.value=r;if(src.detune&&r!==1)src.detune.value=-1200*Math.log(r)/Math.LN2;src.connect(ac.destination);curSrc=src;src.onended=function(){if(curSrc===src)curSrc=null;if(my===spToken&&done)done()};src.start(0)}catch(e){fail()}};
  if(bufs[url])return go(bufs[url]);

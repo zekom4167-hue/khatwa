@@ -11,7 +11,7 @@ def h(t): return hashlib.md5(t.encode()).hexdigest()[:10]
 n=0
 for t in texts:
     k=h(t)
-    for pre,ls in (('n',1.0),('s',1.45)):
+    for pre,ls in (('n',1.0),):
         f=f'{out}/{pre}_{k}.mp3'
         if os.path.exists(f): continue
         w=f'/tmp/a_{pre}.wav'
