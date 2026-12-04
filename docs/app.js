@@ -60,7 +60,8 @@ function sp(btn){speak(btn.getAttribute("data-s"),{rate:btn.getAttribute("data-r
 function spk(t){return '<button class="ib" data-s="'+esc(t)+'" aria-label="نطق">🔊</button><button class="ib sl" data-s="'+esc(t)+'" data-r=".6" aria-label="نطق بطيء">🐢</button>'}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-s]");if(b){e.preventDefault();sp(b)}});
 // ---------- top ----------
-function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐ '+S.xp+'</span>';var d=dueWords().length;$("#dueBadge").textContent=d?d:""}
+function dkApply(){var d=localStorage.getItem("khatwa_dk")==="1";document.documentElement.classList.toggle("dk",d);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#0b1220":"#1e40af"}
+function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐ '+S.xp+'</span><button id="thm" aria-label="الوضع الليلي">'+(document.documentElement.classList.contains("dk")?"☀":"🌙")+'</button>';$("#thm").onclick=function(){localStorage.setItem("khatwa_dk",document.documentElement.classList.contains("dk")?"0":"1");dkApply();stat()};var d=dueWords().length;$("#dueBadge").textContent=d?d:""}
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
