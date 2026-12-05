@@ -1,5 +1,6 @@
-window.APPV="3.78";
+window.APPV="3.79";
 window.CHANGES=[
+["3.79","درس C2 جديد: الأخلاقيات والمسؤولية (dilemma, integrity, accountable, transparent, whistleblower, conflict of interest, culpable, obligation) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٩ درس وإجمالي الدروس ١٢٦."],
 ["3.78","درس C2 جديد: الإقناع والحجّة (premise, rebut, concede, fallacy, cogent, sway, rhetoric, counterargument) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٨ درس وإجمالي الدروس ١٢٥."],
 ["3.77","درس C2 جديد: المخاطر وعدم اليقين (likelihood, exposure, mitigate, contingency, worst-case, hedge, precaution, unforeseen) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٧ درس."],
 ["3.76","إصلاح في الوضع الإنجليزي: أزرار «اختبر نفسك» في الكلمات والتعبيرات والأرقام كانت بتظهر نص مخلوط وأرقام عربية. بقوا إنجليزي كامل."],
