@@ -1,5 +1,6 @@
-window.APPV="3.71";
+window.APPV="3.72";
 window.CHANGES=[
+["3.72","مستوى C1 كبر: درسين جداد — وصف الرسوم والاتجاهات (plateau, surge, dip, fluctuate, bottom out) وإدارة الاجتماعات والمشاركة (agenda, minutes, action item, park, adjourn). كل درس ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C1 بقى ٢١ درس، وإجمالي الدروس ١٢٣."],
 ["3.71","درسين C2 جداد: لغة الأرقام والبيانات (roughly, per capita, margin of error, correlate, outlier) والصوت السردي ووجهة النظر (narrator, omniscient, unreliable, motif, cadence). C2 بقى ٢٦ درس، وإجمالي الدروس ١٢١."],
 ["3.70","نص قراءة C2 جديد: «طغيان المقاييس» — لغة أكاديمية عن المقاييس اللي بتتحول لهدف، بصوت و٤ أسئلة فهم. نصوص القراءة بقت ٥٢، وC2 بقى ١١ نص."],
 ["3.69","درسين C2 جداد: إعادة الصياغة والتلخيص (paraphrase, gist, verbatim, distortion) والنبرة في البريد المهني (courteous, abrupt, escalate, follow up). كل درس ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٤ درس، وإجمالي الدروس ١١٩."],
