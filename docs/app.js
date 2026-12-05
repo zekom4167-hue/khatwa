@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/cert"><div class="badge" style="background:#0f172a">🎓</div><div class="sp"><h3>شهادات الإتمام</h3><small>شهادة صورة لكل مستوى تخلصه، بتتولد على جهازك</small></div></a>';
 h+='<a class="card lvl" href="#/plan"><div class="badge" style="background:#1e40af">📅</div><div class="sp"><h3>خطة النهاردة</h3><small>5 مهام قصيرة على مقاس مستواك، من 20 لـ 40 دقيقة</small></div></a>';
 h+='<a class="card lvl" href="#/fix"><div class="badge" style="background:#b45309">🔧</div><div class="sp"><h3>تصحيح الأخطاء</h3><small>24 خطأ شائع من العربي في الإنجليزي، مع التصحيح والسبب</small></div></a>';
 h+='<a class="card lvl" href="#/phrase"><div class="badge" style="background:#0d9488">🧭</div><div class="sp"><h3>كتاب العبارات</h3><small>50 عبارة جاهزة بالمواقف: مطار، فندق، مطعم، طبيب وأكتر</small></div></a>';
@@ -237,6 +238,47 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- certificates ----------
+function arDate(d){var m=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];var p=String(d).split("-");if(p.length!==3)return d;return (+p[2])+" "+m[(+p[1])-1]+" "+p[0]}
+function canCount(lvid){var n=0;(window.STD||[]).forEach(function(s){if(s.id===lvid)s.can.forEach(function(c){n++})});return n}
+function certCode(lv){var s="khatwa|"+lv+"|"+today()+"|"+S.xp,h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}return "KH-"+lv+"-"+h.toString(36).toUpperCase()}
+function certCanvas(L,code){var c=document.createElement("canvas");c.width=1000;c.height=700;var x=c.getContext("2d");
+ var g=x.createLinearGradient(0,0,1000,700);g.addColorStop(0,"#0f172a");g.addColorStop(1,"#1e40af");x.fillStyle=g;x.fillRect(0,0,1000,700);
+ x.strokeStyle="#fbbf24";x.lineWidth=6;x.strokeRect(28,28,944,644);
+ x.textAlign="center";
+ x.fillStyle="#fff";x.font="600 26px sans-serif";x.fillText("خطوة • كل يوم خطوة",500,110);
+ x.font="800 54px sans-serif";x.fillText("شهادة إتمام",500,190);
+ x.fillStyle="#c7d2fe";x.font="500 24px sans-serif";x.fillText("تشهد أن",500,260);
+ x.fillStyle="#fff";x.font="800 46px sans-serif";x.fillText("محمد ماجد",500,325);
+ x.fillStyle="#c7d2fe";x.font="500 24px sans-serif";x.fillText("أتمّ مستوى",500,385);
+ x.fillStyle="#fbbf24";x.font="800 40px sans-serif";x.fillText(L.id+" — "+L.name,500,445);
+ x.fillStyle="#c7d2fe";x.font="500 20px sans-serif";x.fillText(canCount(L.id)+" قدرة لغوية • "+arDate(today()),500,505);
+ x.fillStyle="#93c5fd";x.font="400 16px sans-serif";x.fillText(code,500,600);
+ return c}
+function cert(h){nav("progress");var lv=h[1];
+ var L=LV.filter(function(x){return x.id===lv})[0];
+ if(!L){
+  app.innerHTML='<h2>🎓 شهادات الإتمام</h2><p class="note">كل مستوى بياخد شهادة لما تخلص دروسه كلها. الشهادة صورة بتتولد على جهازك.</p>'
+   +LV.map(function(l){var done=l.lessons.filter(function(x){return S.done[x.id]}).length,tot=l.lessons.length,pc=Math.round(100*done/tot),ok=(done===tot);
+    return '<a class="card lvl" href="#/cert/'+l.id+'"><div class="badge" style="background:'+(ok?l.color:"#94a3b8")+'">'+l.id+'</div><div class="sp"><h3>'+esc(l.name)+'</h3><small>'+(ok?"✅ الشهادة جاهزة":"فاضل "+(tot-done)+" درس من "+tot)+'</small><div class="bar" style="margin-top:6px"><i style="width:'+pc+'%;background:'+l.color+'"></i></div></div></a>'}).join("");
+  return}
+ var done=L.lessons.filter(function(x){return S.done[x.id]}).length,tot=L.lessons.length;
+ if(done<tot){app.innerHTML='<div class="row"><a href="#/cert" class="btn sec sm">→ كل الشهادات</a></div><div class="card center"><h2>'+L.id+' — '+esc(L.name)+'</h2><p class="note">خلصت '+done+' من '+tot+' درس. الشهادة بتفتح لما تخلص المستوى كله.</p><div class="bar"><i style="width:'+Math.round(100*done/tot)+'%;background:'+L.color+'"></i></div><a class="btn" href="#/level/'+L.id+'" style="margin-top:12px">كمّل المستوى</a></div>';return}
+ var code=certCode(L.id);
+ app.innerHTML='<div class="row"><a href="#/cert" class="btn sec sm">→ كل الشهادات</a><span class="chip">'+L.id+'</span></div>'
+  +'<div class="card center" style="background:linear-gradient(160deg,#0f172a,#1e40af);color:#fff;border-radius:18px;padding:22px 16px">'
+  +'<div style="font-size:14px;opacity:.85">خطوة • كل يوم خطوة</div>'
+  +'<div style="font-size:26px;font-weight:800;margin:8px 0">شهادة إتمام</div>'
+  +'<div style="font-size:14px;opacity:.85">تشهد أن</div>'
+  +'<div style="font-size:24px;font-weight:800;margin:6px 0">محمد ماجد</div>'
+  +'<div style="font-size:14px;opacity:.85">أتمّ مستوى</div>'
+  +'<div style="font-size:21px;font-weight:800;margin:4px 0">'+L.id+' — '+esc(L.name)+'</div>'
+  +'<div style="font-size:12px;opacity:.8;margin-top:10px">'+tot+' درساً • '+canCount(L.id)+' قدرة لغوية • '+arDate(today())+'</div>'
+  +'<div style="font-size:11px;opacity:.7;margin-top:6px;direction:ltr">'+code+'</div></div>'
+  +'<button class="btn" id="cdl" style="display:block;width:100%;margin-top:10px">⬇️ حمّل الشهادة صورة</button>'
+  +'<p class="note">الشهادة بتتولد على جهازك، مفيش أي بيانات بتطلع برة.</p>';
+ $("#cdl").onclick=function(){var c=certCanvas(L,code);var a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="Khatwa-"+L.id+".png";document.body.appendChild(a);a.click();a.remove()};
+}
 // ---------- daily plan ----------
 function plan(){nav("home");
  var d=today(),P=S.plan=S.plan||{},done=(P[d]||[]).slice();

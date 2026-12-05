@@ -1,0 +1,21 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});r.end(d)}})}).listen(8378);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8378/index.html');await new Promise(r=>setTimeout(r,1800));
+console.log('SEED:',await pg.evaluate(()=>{try{const k='khatwa.v1';const S=JSON.parse(localStorage.getItem(k)||'{}');S.done=S.done||{};const L=window.DATA||window.LV;L[0].lessons.forEach(x=>{S.done[x.id]={score:92,date:'2026-12-05'}});localStorage.setItem(k,JSON.stringify(S));return Object.keys(S.done).length}catch(e){return 'ERR:'+e.message}}));
+await pg.reload();await new Promise(r=>setTimeout(r,1500));
+await pg.goto('http://localhost:8378/index.html#/cert');await new Promise(r=>setTimeout(r,1200));
+console.log('LEVELS:',await pg.evaluate(()=>document.querySelectorAll('a[href^="#/cert/"]').length));
+console.log('READY:',await pg.evaluate(()=>document.querySelector('#app').innerText.indexOf('الشهادة جاهزة')>=0));
+await pg.screenshot({path:'/downloads/cert.png'});
+await pg.goto('http://localhost:8378/index.html#/cert/A1');await new Promise(r=>setTimeout(r,1000));
+console.log('CERT:',await pg.evaluate(()=>document.querySelector('#app').innerText.replace(/\n+/g,' | ').slice(0,200)));
+await pg.evaluate(()=>{window.__len=0;const o=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(){const r=o.apply(this,arguments);window.__len=r.length;window.__url=r;return r}});
+await pg.click('#cdl');await new Promise(r=>setTimeout(r,600));
+console.log('PNG_BYTES:',await pg.evaluate(()=>window.__len));
+const url=await pg.evaluate(()=>window.__url||'');if(url){fs.writeFileSync('/downloads/cert_card.png',Buffer.from(url.split(',')[1],'base64'));console.log('SAVED cert_card.png')}
+await pg.screenshot({path:'/downloads/cert2.png'});
+await pg.goto('http://localhost:8378/index.html#/cert/C2');await new Promise(r=>setTimeout(r,900));
+console.log('LOCKED:',await pg.evaluate(()=>document.querySelector('#app').innerText.replace(/\n+/g,' | ').slice(0,120)));
+console.log('ERRS:',errs);await b.close();process.exit()})();
