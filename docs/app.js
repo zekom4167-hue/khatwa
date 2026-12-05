@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -83,7 +83,8 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
- h+='<a class="card lvl" href="#/phrase"><div class="badge" style="background:#0d9488">🧭</div><div class="sp"><h3>كتاب العبارات</h3><small>50 عبارة جاهزة بالمواقف: مطار، فندق، مطعم، طبيب وأكتر</small></div></a>';
+ h+='<a class="card lvl" href="#/fix"><div class="badge" style="background:#b45309">🔧</div><div class="sp"><h3>تصحيح الأخطاء</h3><small>24 خطأ شائع من العربي في الإنجليزي، مع التصحيح والسبب</small></div></a>';
+h+='<a class="card lvl" href="#/phrase"><div class="badge" style="background:#0d9488">🧭</div><div class="sp"><h3>كتاب العبارات</h3><small>50 عبارة جاهزة بالمواقف: مطار، فندق، مطعم، طبيب وأكتر</small></div></a>';
 h+='<a class="card lvl" href="#/idioms"><div class="badge" style="background:#7c3aed">💬</div><div class="sp"><h3>التعبيرات الاصطلاحية</h3><small>30 تعبيراً شائعاً بمعناها ومثال مسموع</small></div></a>';
 h+='<a class="card lvl" href="#/grammar"><div class="badge" style="background:#0ea5e9">📚</div><div class="sp"><h3>مكتبة القواعد</h3><small>كل القواعد في مكان واحد مع البحث والأمثلة</small></div></a>';
 h+='<a class="card lvl" href="#/build"><div class="badge" style="background:#f59e0b">🧩</div><div class="sp"><h3>بناء الجملة</h3><small>رتّب الكلمات وابنِ جملة كاملة من كل مستوى</small></div></a>';
@@ -234,6 +235,24 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- error correction ----------
+function fix(h){nav("review");var L=window.FIXES||[];
+ var its=pick(L,Math.min(10,L.length)),i=0,ok=0;
+ function q1(){
+  if(i>=its.length){var sc=Math.round(ok/its.length*100);addXp(ok*3);save();
+   app.innerHTML='<div class="card center"><h2>🔧 انتهت الجولة</h2><div class="big-score">'+sc+'%</div><p>'+ok+' من '+its.length+' • +'+ok*3+' نقطة</p><a class="btn" href="#/fix">جولة جديدة</a> <a class="btn sec" href="#/">الرئيسية</a></div>';stat();return}
+  var it=its[i],correct=it.o[0],opts=shuffle(it.o.slice());
+  app.innerHTML='<div class="row"><a href="#/" class="btn sec sm">→ رجوع</a><span class="chip">'+(i+1)+' / '+its.length+'</span></div>'
+   +'<div class="card"><p class="note">فيه خطأ في الجملة دي. اختر التصحيح:</p><p class="en" id="fw" style="font-size:20px;font-weight:700;direction:ltr">'+esc(it.w)+'</p><div id="fo" style="margin-top:12px"></div><div id="fe"></div></div>';
+  var box=$("#fo");
+  opts.forEach(function(o){var b=document.createElement("button");b.className="btn sec";b.style.display="block";b.style.width="100%";b.style.margin="6px 0";b.style.direction="ltr";b.textContent=o;
+   b.onclick=function(){[].forEach.call(box.children,function(x){x.disabled=true});
+    var good=(o===correct);
+    if(good){ok++;b.style.background="#059669";b.style.color="#fff"}else{b.style.background="#e11d48";b.style.color="#fff";[].forEach.call(box.children,function(x){if(x.textContent===correct){x.style.background="#059669";x.style.color="#fff"}})}
+    $("#fe").innerHTML='<div class="card" style="margin-top:10px;background:'+(good?"#ecfdf5":"#fff1f2")+'"><p><b>'+(good?"✅ صح":"❌ الصح:")+'</b> <span class="en" style="direction:ltr">'+esc(correct)+'</span></p><p class="note">'+esc(it.e)+'</p></div>'+spk(correct);
+    setTimeout(function(){i++;q1()},good?1000:1800)};
+   box.appendChild(b)})}
+ q1()}
 // ---------- phrasebook ----------
 function phrase(h){nav("review");var G=window.PHRASES||[];
  if(h[1]!==undefined&&G[+h[1]]){
