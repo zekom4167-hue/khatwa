@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed,fam:fam,role:role,chal:chal,write:write,mix:mix}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed,fam:fam,role:role,chal:chal,write:write,mix:mix,backup:backup}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/backup"><div class="badge" style="background:#475569">💾</div><div class="sp"><h3>نسخة احتياطية</h3><small>نزّل تقدمك في ملف وارجعه لو غيّرت الموبايل</small></div></a>';
 h+='<a class="card lvl" href="#/mix"><div class="badge" style="background:#0d9488">🧪</div><div class="sp"><h3>اختبار شامل</h3><small>10 أسئلة عشوائية من كل المهارات في جولة واحدة</small></div></a>';
 h+='<a class="card lvl" href="#/write"><div class="badge" style="background:#4f46e5">✍️</div><div class="sp"><h3>تدريب الكتابة</h3><small>اكتب 8 جمل بالإنجليزي وشوف الجملة الصح والسبب</small></div></a>';
 h+='<a class="card lvl" href="#/chal"><div class="badge" style="background:#ea580c">⏱️</div><div class="sp"><h3>تحدي الاستماع</h3><small>10 جمل مسموعة و12 ثانية لكل واحدة تختار معناها</small></div></a>';
@@ -248,6 +249,33 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- backup and restore ----------
+function backup(){nav("progress");
+ var done=Object.keys(S.done).length,words=Object.keys(S.srs).length;
+ app.innerHTML='<h2>💾 نسخة احتياطية</h2><p class="note">تقدمك محفوظ على تليفونك بس. لو مسحت التطبيق أو غيّرت الموبايل، التقدم بيروح. نزّل نسخة من وقت للتاني وارجعها في أي وقت.</p>'
+  +'<div class="card"><div class="row"><span>النقاط</span><span class="sp"></span><b>'+S.xp+'</b></div><div class="row"><span>الدروس المكتملة</span><span class="sp"></span><b>'+done+'</b></div><div class="row"><span>الكلمات في المراجعة</span><span class="sp"></span><b>'+words+'</b></div><div class="row"><span>النهاردة</span><span class="sp"></span><b>'+arDate(today())+'</b></div></div>'
+  +'<button class="btn" id="bexp" style="display:block;width:100%;margin-top:10px">⬇️ نزّل نسخة من تقدمك</button>'
+  +'<label class="btn sec" style="display:block;width:100%;margin-top:8px;text-align:center;cursor:pointer">⬆️ استرجع من ملف<input id="bimp" type="file" accept="application/json,.json" style="display:none"></label>'
+  +'<div id="bmsg"></div>'
+  +'<p class="note">الملف فيه تقدمك بس (نقاط، دروس، كلمات، أخطاء). مفيش أي بيانات شخصية، ومفيش حاجة بتطلع على أي سيرفر.</p>';
+ $("#bexp").onclick=function(){
+  var data={app:"khatwa",date:new Date().toISOString(),state:S};
+  var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="khatwa-backup-"+today()+".json";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+  $("#bmsg").innerHTML='<div class="card" style="background:#ecfdf5"><p>✅ نزّلت النسخة. خليها في مكان آمن.</p></div>'};
+ $("#bimp").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+   var d=null;try{d=JSON.parse(r.result)}catch(err){}
+   if(!d||!d.state||typeof d.state!=="object"||!d.state.done){
+    $("#bmsg").innerHTML='<div class="card" style="background:#fff1f2"><p>الملف ده مش نسخة صالحة من خطوة.</p></div>';return}
+   var st=d.state,ld=Object.keys(st.done||{}).length;
+   $("#bmsg").innerHTML='<div class="card"><p><b>الملف ده فيه:</b></p><p class="note">'+ld+' درس • '+(st.xp||0)+' نقطة • '+Object.keys(st.srs||{}).length+' كلمة'+(d.date?' • بتاريخ '+String(d.date).slice(0,10):'')+'</p><p class="note">الاسترجاع هيمسح تقدمك الحالي ويحط تقدم الملف.</p><button class="btn" id="bok" style="width:100%">أكّد الاسترجاع</button></div>';
+   $("#bok").onclick=function(){S=st;save();location.hash="#/";location.reload()}};
+  r.readAsText(f)};
+}
 // ---------- mixed test ----------
 function mixBank(){
  var bank=[];
