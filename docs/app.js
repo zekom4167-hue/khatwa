@@ -12,7 +12,7 @@ function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+
 // ---------- state ----------
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
- S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};S.vocab=S.vocab||{};S.shd=S.shd||0;}
+ S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};S.vocab=S.vocab||{};S.shd=S.shd||0;S.bld=S.bld||0;}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function touch(){var t=today();if(S.last!==t){if(S.last&&dayNum(t)-dayNum(S.last)===1)S.streak++;else S.streak=1;S.last=t}save();}
 function addXp(n){S.xp+=n;S.daily[today()]=(S.daily[today()]||0)+n;touch();stat()}
@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -83,7 +83,8 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
- h+='<a class="card lvl" href="#/search"><div class="badge" style="background:#475569">🔎</div><div class="sp"><h3>قاموس خطوة</h3><small>ابحث عن أي كلمة بالإنجليزية أو العربية</small></div></a>';
+ h+='<a class="card lvl" href="#/build"><div class="badge" style="background:#f59e0b">🧩</div><div class="sp"><h3>بناء الجملة</h3><small>رتّب الكلمات وابنِ جملة كاملة من كل مستوى</small></div></a>';
+h+='<a class="card lvl" href="#/search"><div class="badge" style="background:#475569">🔎</div><div class="sp"><h3>قاموس خطوة</h3><small>ابحث عن أي كلمة بالإنجليزية أو العربية</small></div></a>';
  h+='<a class="card lvl" href="#/mistakes"><div class="badge" style="background:#e11d48">📝</div><div class="sp"><h3>دفتر أخطائي</h3><small>'+Object.keys(S.miss).length+' سؤال للمراجعة</small></div></a>';
  h+='<a class="card lvl" href="#/dict"><div class="badge" style="background:#0891b2">🎧</div><div class="sp"><h3>الإملاء السمعي</h3><small>استمع واكتب ١٠ كلمات</small></div></a>';
  h+='<a class="card lvl" href="#/read"><div class="badge" style="background:#8b5cf6">📖</div><div class="sp"><h3>القراءة والفهم</h3><small>'+(window.READ||[]).length+' نصوص بأسئلة وصوت</small></div></a>';
@@ -230,6 +231,36 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- sentence builder ----------
+function build(h){nav("review");var lv=h[1];
+ if(!lv){var o='<h2>🧩 بناء الجملة</h2><p class="note">رتّب الكلمات الإنجليزية لتكوين الجملة الصحيحة. بنيت حتى الآن '+S.bld+' جملة.</p>';
+  LV.forEach(function(l){o+='<a class="card lvl" href="#/build/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+'</h3><small>'+l.lessons.length+' درس</small></div></a>'});
+  app.innerHTML=o;return}
+ var L=LV.filter(function(l){return l.id===lv})[0];if(!L){go();return}
+ var pool=[];L.lessons.forEach(function(x){(x.g&&x.g.ex||[]).forEach(function(e){if(e[0].split(" ").length>2)pool.push(e)})});
+ if(pool.length<4){app.innerHTML='<div class="card center"><p>لا توجد جمل كافية في هذا المستوى.</p><a class="btn" href="#/build">رجوع</a></div>';return}
+ var items=pick(pool,Math.min(10,pool.length)),i=0,ok=0;
+ function chip(w,k){return '<button data-k="'+k+'" style="font-family:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;margin:4px;direction:ltr">'+esc(w)+'</button>'}
+ function show(){
+  if(i>=items.length){S.bld+=items.length;addXp(ok*3);save();app.innerHTML='<div class="card center"><h2>🧩 انتهت الجولة</h2><div class="big-score">'+ok+' / '+items.length+'</div><p>+'+ok*3+' نقطة • إجمالي الجمل المبنية: '+S.bld+'</p><a class="btn" href="#/build/'+L.id+'">جولة جديدة</a> <a class="btn sec" href="#/build">المستويات</a></div>';stat();return}
+  var e=items[i],words=e[0].split(" "),chips=shuffle(words.map(function(w,k){return{w:w,k:k}})),ord=[];
+  app.innerHTML='<div class="row"><a href="#/build" class="btn sec sm">→ رجوع</a><span class="chip">'+(i+1)+' / '+items.length+'</span></div>'
+   +'<div class="card"><p class="note">رتّب الكلمات لتكوين هذه الجملة:</p><p style="font-size:18px;font-weight:600">'+esc(e[1])+'</p>'
+   +'<div id="bslot" style="min-height:52px;border:1px dashed #94a3b8;border-radius:12px;padding:8px;margin:10px 0;display:flex;flex-wrap:wrap;direction:ltr;align-items:center"></div>'
+   +'<div id="bchips">'+chips.map(function(c){return chip(c.w,c.k)}).join("")+'</div>'
+   +'<div class="row" style="margin-top:12px"><button class="btn sec" id="bundo">↩︎ حذف</button><button class="btn" id="bcheck">تحقق</button></div><div id="bfb"></div></div>';
+  var slot=$("#bslot");
+  function paint(){slot.innerHTML=ord.map(function(x){return '<span style="padding:6px 10px;margin:3px;border-radius:8px;background:#dbeafe;direction:ltr">'+esc(words[x])+'</span>'}).join("")}
+  [].forEach.call($("#bchips").querySelectorAll("button"),function(b){b.onclick=function(){b.disabled=true;b.style.opacity=".35";ord.push(+b.getAttribute("data-k"));paint()}});
+  $("#bundo").onclick=function(){var k=ord.pop();if(k!==undefined){var b=$("#bchips").querySelector('button[data-k="'+k+'"]');if(b){b.disabled=false;b.style.opacity="1"}}paint()};
+  $("#bcheck").onclick=function(){
+   if(ord.length<words.length){$("#bfb").innerHTML='<p class="note">لسه فيه كلمات ما استخدمتهاش.</p>';return}
+   var got=ord.map(function(k){return words[k]}).join(" "),right=got===e[0];
+   if(right){ok++;$("#bfb").innerHTML='<p style="color:#059669;font-weight:600">✅ صح! +3 نقاط</p>';addXp(3);stat();setTimeout(function(){i++;show()},700)}
+   else{$("#bfb").innerHTML='<p style="color:#e11d48;font-weight:600">الجملة الصحيحة:</p><p class="en">'+esc(e[0])+'</p><button class="btn" id="bnext">التالي</button>';$("#bnext").onclick=function(){i++;show()}}
+  };
+ }
+ show()}
 // ---------- word search ----------
 function search(){nav("review");app.innerHTML='<h2>🔎 قاموس خطوة</h2><p class="note">ابحث بالإنجليزية أو بالعربية في كل كلمات الدروس ('+Object.keys(WORDS).length+' كلمة وعبارة).</p><input id="qs" class="en" style="width:100%;padding:12px;font-size:18px;border-radius:12px;border:1px solid #cbd5e1;direction:ltr" placeholder="Search... / ابحث" autocomplete="off"><div id="qr" class="card" style="margin-top:10px"></div>';
  var inp=$("#qs"),box=$("#qr");function norm(t){return String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
