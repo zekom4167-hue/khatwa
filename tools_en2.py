@@ -175,6 +175,33 @@ M = {
 "📝 دفتر أخطائي (0)": "📝 My mistakes (0)",
 "خطوة": "Khatwa",
 "كل يوم خطوة": "Every day a step",
+"خطوة مبنيّ على الإطار الأوروبي المرجعي (CEFR) المعتمد دولياً. كل مستوى مرتبط بدرجات تقريبية في IELTS وTOEFL iBT وDuolingo English Test. والتقدّم هنا بالقدرات: ماذا تستطيع أن تفعل الآن.": "Khatwa follows the internationally recognised CEFR framework. Every level maps to approximate IELTS, TOEFL iBT and Duolingo English Test scores. Progress here is measured in abilities: what you can do now.",
+"مستواك الحالي (بإنهاء كل دروس المستوى)": "Your current level (by finishing all lessons in a level)",
+"الخطوة القادمة: A1 (0/15 قدرات)": "Next step: A1 (0/15 abilities)",
+"تقدمك محفوظ على تليفونك بس. لو مسحت التطبيق أو غيّرت الموبايل، التقدم بيروح. نزّل نسخة من وقت للتاني وارجعها في أي وقت.": "Your progress is saved on this phone only. If you delete the app or change phones, it's gone. Download a copy from time to time and restore it whenever you like.",
+"الملف فيه تقدمك بس (نقاط، دروس، كلمات، أخطاء). مفيش أي بيانات شخصية، ومفيش حاجة بتطلع على أي سيرفر.": "The file holds only your progress (points, lessons, words, mistakes). No personal data, and nothing is sent to any server.",
+"اختار محادثة واختار مين تبقى فيها. دورك هيتحول لاختيارات، والباقي بيتكلم معاك بالصوت.": "Pick a conversation and pick who you are in it. Your part becomes choices; everyone else speaks to you aloud.",
+"20 عيلة: الفعل والاسم والصفة والحال من نفس الجذر. لو عرفت العيلة، كلامك بيتحول من كلمة لكلام كامل.": "20 families: the verb, noun, adjective and adverb from one root. Once you know the family, a single word turns into full sentences.",
+"الشكل الأول • الماضي • التصريف الثالث. اضغط 🔊 لسماع الأشكال الثلاثة.": "Base form, past, past participle. Tap 🔊 to hear all three.",
+"الحروف الإنجليزية (٢٦)": "The English alphabet (26)",
+"اضغط على أي حرف لتسمع اسمه وكلمة مثال.": "Tap any letter to hear its name and an example word.",
+"▶️ استمع للحروف كلها": "▶️ Listen to all letters",
+"أصوات صعبة على الناطق بالعربية": "Sounds that are hard for Arabic speakers",
+"كلمتان تختلفان بصوت واحد. استمع للاثنتين بالتبادل وركّز على الفرق.": "Two words that differ by one sound. Listen to both in turn and focus on the difference.",
+"🎧 اختبار التمييز": "🎧 Discrimination test",
+"استمع لجملة من حوارات الدروس بالصوت الأمريكي، ثم اختر معناها الصحيح. ١٠ جمل في كل جولة.": "Listen to a line from the lesson dialogues in American English, then pick the correct meaning. 10 lines per round.",
+"ابدأ جولة ترديد": "Start a shadowing round",
+"رتّب الكلمات الإنجليزية لتكوين الجملة الصحيحة.": "Put the English words in order to build the correct sentence.",
+"8 أفعال و45 تركيبة شائعة.": "8 verbs and 45 common collocations.",
+"10 موقفاً و50 عبارة جاهزة بالصوت، مرتبة بالمواقف اليومية.": "10 situations and 50 ready phrases with audio, organised by everyday situation.",
+"30 تعبيراً شائعاً بمعناها العربي ومثال مسموع. استخدمها في كلامك بدل الترجمة الحرفية.": "30 common idioms with their meaning and an audio example. Use them instead of translating word for word.",
+"اقرأ النص في سرعتك الطبيعية، واضغط \"خلصت\" لما توصل لآخره. بنحسب كلمة في الدقيقة.": "Read the text at your natural speed and tap \"Done\" when you reach the end. We measure your words per minute.",
+"نصوص قرأتها": "Texts read",
+"أعلى يوم": "Best day",
+"الصورة بتتولد على جهازك وبتنفع تبعتها لأي حد أو تحطها في جروب المذاكرة.": "The image is generated on your device; send it to anyone or drop it in your study group.",
+"«خطوة» تطبيق لتعلّم اللغة الإنجليزية بالعربية، من الصفر وحتى الاحتراف.": "Khatwa teaches English to Arabic speakers, from zero to professional level.",
+"© 2026 محمد ماجد. جميع الحقوق محفوظة.": "© 2026 Mohamed Maged. All rights reserved.",
+
 "✏️ تدريب حر": "✏️ Free practice",
 "أسئلة متنوعة: معنى، استماع، كتابة، ترتيب جمل. بدون ضغط، كرر كما تشاء.": "Mixed questions: meaning, listening, writing, sentence order. No pressure, repeat as you like.",
 "ابدأ التدريب": "Start practice",
@@ -249,6 +276,13 @@ RULES = [
     [r"^(\d+) مهام • حوالي (\d+) دقيقة • (\d+) من (\d+) خلصت\. علّم على المهمة لما تخلصها\.$", "$1 tasks • about $2 min • $3 of $4 done. Tick a task when you finish it."],
     [r"^مستوى (\S+) • (.*) • ~(\d+) د$", "Level $1 • $2 • ~$3 min"],
     [r"^📘 درس جديد: (.+)$", "📘 New lesson: $1"],
+    [r"^الخطوة القادمة: (\S+) \((\d+)/(\d+) قدرات\)$", "Next step: $1 ($2/$3 abilities)"],
+    [r"^الإصدار ([\d.]+) • يعمل بدون إنترنت \(الصوت والدروس مدمجة\) • مجاني بالكامل وبدون إعلانات • تُحفظ بياناتك على جهازك فقط\.$", "Version $1 • works offline (audio and lessons are bundled) • completely free with no ads • your data stays on your device."],
+    [r"^أفضل نتيجة عندك: لسه مفيش • عدد المحاولات: (\d+)$", "Best score: none yet • attempts: $1"],
+    [r"^آخر 7 أيام: (\d+) نقطة • (\d+) درس مكتمل • (\d+) كلمة في المراجعة • (\d+) يوم متواصل\.$", "Last 7 days: $1 points • $2 lessons finished • $3 words in review • $4 day streak."],
+    [r"^(\d+) جملة مسموعة$", "$1 spoken lines"],
+    [r"^(\d+) جملة$", "$1 lines"],
+
     [r"^⭐ كلماتي المفضلة \((\d+)\)$", "⭐ Favourite words ($1)"],
     [r"^🔁 الأفعال الشاذة \((\d+)\)$", "🔁 Irregular verbs ($1)"],
     [r"^🎯 اختبر نفسك \(([٠-٩]+) أسئلة\)$", "🎯 Test yourself ($1 questions)"],
@@ -270,7 +304,7 @@ js.append("// English UI coverage: chrome strings, level/lesson/reading titles a
 js.append("window.ENMAP=Object.assign(window.ENMAP||{}," + json.dumps(M, ensure_ascii=False) + ");")
 js.append("(window.DATA||[]).forEach(function(l){(l.lessons||[]).forEach(function(x){if(x.en&&x.t&&!window.ENMAP[x.t])window.ENMAP[x.t]=x.en})});")
 js.append("(window.READ||[]).forEach(function(r){if(r[2]&&r[3]&&!window.ENMAP[r[3]])window.ENMAP[r[3]]=r[2]});")
-js.append("window.ENRULES=([" + ",".join("[/%s/,\"%s\"]" % (a, b.replace('"', '\\"')) for a, b in RULES) + "]).concat(window.ENRULES||[]);")
+js.append("window.ENRULES=(" + json.dumps(RULES, ensure_ascii=False) + ").map(function(r){return [new RegExp(r[0]),r[1]]}).concat(window.ENRULES||[]);")
 open('/home/sandbox/khatwa/docs/data/en2.js', 'w', encoding='utf-8').write("\n".join(js) + "\n")
 print("entries", len(M), "rules", len(RULES))
 
