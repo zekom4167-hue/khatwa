@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/plan"><div class="badge" style="background:#1e40af">📅</div><div class="sp"><h3>خطة النهاردة</h3><small>5 مهام قصيرة على مقاس مستواك، من 20 لـ 40 دقيقة</small></div></a>';
 h+='<a class="card lvl" href="#/fix"><div class="badge" style="background:#b45309">🔧</div><div class="sp"><h3>تصحيح الأخطاء</h3><small>24 خطأ شائع من العربي في الإنجليزي، مع التصحيح والسبب</small></div></a>';
 h+='<a class="card lvl" href="#/phrase"><div class="badge" style="background:#0d9488">🧭</div><div class="sp"><h3>كتاب العبارات</h3><small>50 عبارة جاهزة بالمواقف: مطار، فندق، مطعم، طبيب وأكتر</small></div></a>';
 h+='<a class="card lvl" href="#/idioms"><div class="badge" style="background:#7c3aed">💬</div><div class="sp"><h3>التعبيرات الاصطلاحية</h3><small>30 تعبيراً شائعاً بمعناها ومثال مسموع</small></div></a>';
@@ -236,6 +237,40 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- daily plan ----------
+function plan(){nav("home");
+ var d=today(),P=S.plan=S.plan||{},done=(P[d]||[]).slice();
+ var due=dueWords().length,nl=nextLesson();
+ var lvl=nl?nl.lv:(LV[LV.length-1].id);
+ var rd=(window.READ||[]).filter(function(r){return r[1]===lvl&&S.rd[r[0]]==null})[0]||(window.READ||[]).filter(function(r){return S.rd[r[0]]==null})[0];
+ var miss=Object.keys(S.miss||{}).length;
+ var T=[
+  {k:"rev",ic:"🔁",t:"راجع الكلمات المستحقة",s:due?due+" كلمة مستحقة النهاردة":"مفيش كلمات مستحقة، كرر 10 كلمات عشوائية",h:"#/review",min:8},
+  {k:"les",ic:"📘",t:"درس جديد: "+(nl?esc(nl.t):"راجع درس قديم"),s:nl?("مستوى "+nl.lv+" • "+esc(nl.en)):"خلصت كل الدروس، راجع اللي فات",h:nl?"#/lesson/"+nl.id:"#/levels",min:10},
+  {k:"rd",ic:"📖",t:"نص قراءة"+(rd?" في مستوى "+rd[1]:""),s:rd?esc(rd[2]):"راجع نص قديم",h:rd?"#/read/"+rd[0]:"#/read",min:6},
+  {k:"lis",ic:"🎧",t:"تمارين سماع",s:"اسمع وافهم من غير ترجمة",h:"#/listen",min:5},
+  {k:"spr",ic:"🗣️",t:"نطق وظلّ (shadowing)",s:"كرر ورا الصوت بصوت عالي",h:"#/shadow",min:5}
+ ];
+ if(miss)T.push({k:"err",ic:"📝",t:"دفتر أخطائي",s:miss+" خطأ مسجل عندك",h:"#/mistakes",min:4});
+ var tot=T.reduce(function(a,x){return a+x.min},0);
+ var got=T.filter(function(x){return done.indexOf(x.k)>=0}).length;
+ var pc=Math.round(100*got/T.length),all=(got===T.length);
+ app.innerHTML='<h2>📅 خطة النهاردة</h2><p class="note">'+T.length+' مهام • حوالي '+tot+' دقيقة • '+got+' من '+T.length+' خلصت. علّم على المهمة لما تخلصها.</p>'
+  +'<div class="card"><div class="row"><b>'+pc+'%</b><span class="sp"></span><small class="note">'+got+'/'+T.length+'</small></div><div class="bar"><i style="width:'+pc+'%;background:'+(all?"#059669":"#1e40af")+'"></i></div>'
+  +(all?'<p class="note" style="color:#059669;margin:.6em 0 0">🎉 خلصت خطة النهاردة. شوفك بكرة.</p>':'')+'</div>'
+  +T.map(function(x){var on=done.indexOf(x.k)>=0;
+    return '<div class="card" style="display:flex;gap:10px;align-items:flex-start"><button class="ib pchk" data-k="'+x.k+'" style="font-size:22px;background:'+(on?"#059669":"#e2e8f0")+';color:'+(on?"#fff":"#64748b")+';border-radius:10px;min-width:38px">'+(on?"✓":"○")+'</button>'
+    +'<div class="sp"><b'+(on?' style="text-decoration:line-through;color:#64748b"':'')+'>'+x.ic+' '+x.t+'</b><small class="note" style="display:block">'+x.s+' • ~'+x.min+' د</small>'
+    +'<a class="btn sec sm" href="'+x.h+'" style="margin-top:6px">افتح</a></div></div>'}).join("");
+ [].forEach.call(app.querySelectorAll(".pchk"),function(b){b.onclick=function(){
+  var k=b.getAttribute("data-k"),arr=(P[d]||[]).slice(),was=arr.length;
+  if(arr.indexOf(k)>=0)arr.splice(arr.indexOf(k),1);else arr.push(k);
+  P[d]=arr;
+  if(arr.length>was&&arr.length<T.length)addXp(5);
+  if(arr.length===T.length&&was<T.length){addXp(15);P[d+"_b"]=1}
+  if(Object.keys(P).length>60){var ks=Object.keys(P).sort().slice(-20);var Q={};ks.forEach(function(x){Q[x]=P[x]});S.plan=Q}
+  save();plan()}})
+}
 // ---------- collocations ----------
 function colloc(h){nav("review");var G=window.COLLOC||[];
  if(h[1]!==undefined&&G[+h[1]]){var g=G[+h[1]];
