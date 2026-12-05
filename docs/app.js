@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed,fam:fam,role:role,chal:chal}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed,fam:fam,role:role,chal:chal,write:write}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/write"><div class="badge" style="background:#4f46e5">✍️</div><div class="sp"><h3>تدريب الكتابة</h3><small>اكتب 8 جمل بالإنجليزي وشوف الجملة الصح والسبب</small></div></a>';
 h+='<a class="card lvl" href="#/chal"><div class="badge" style="background:#ea580c">⏱️</div><div class="sp"><h3>تحدي الاستماع</h3><small>10 جمل مسموعة و12 ثانية لكل واحدة تختار معناها</small></div></a>';
 h+='<a class="card lvl" href="#/role"><div class="badge" style="background:#be185d">🎭</div><div class="sp"><h3>لعب الأدوار</h3><small>اختار شخصية في محادثة حقيقية وردّ على دورك بالصوت</small></div></a>';
 h+='<a class="card lvl" href="#/fam"><div class="badge" style="background:#15803d">🌳</div><div class="sp"><h3>عائلات الكلمات</h3><small>20 عيلة (decide/decision/decisive) مع تدريب تكملة الجمل</small></div></a>';
@@ -246,6 +247,37 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- short writing drills ----------
+function write(h){nav("review");
+ var L=window.TRANS||[];
+ if(!L.length){app.innerHTML='<p class="note">مفيش محتوى.</p>';return}
+ var its=pick(L,Math.min(8,L.length)),i=0,good=0;
+ function norm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim()}
+ function q1(){
+  if(i>=its.length){addXp(good*5);save();app.innerHTML='<div class="card center"><h2>✍️ خلصت التمرين</h2><div class="big-score">'+good+' / '+its.length+'</div><p class="note">+'+good*5+' نقطة • الجمل اللي كتبتها قريبة من الصح</p><a class="btn" href="#/write">تمرين جديد</a> <a class="btn sec" href="#/">الرئيسية</a></div>';stat();return}
+  var it=its[i];
+  app.innerHTML='<div class="row"><a href="#/" class="btn sec sm">→ خروج</a><span class="chip">'+(i+1)+' / '+its.length+'</span></div>'
+   +'<div class="card"><p class="note">اكتب الجملة دي بالإنجليزي بأسلوبك:</p><p style="font-size:20px;font-weight:800;margin:6px 0 12px">'+esc(it.a)+'</p>'
+   +'<textarea id="wi" class="en" style="width:100%;min-height:90px;padding:10px;border-radius:12px;border:1px solid #cbd5e1;direction:ltr;text-align:left;font-size:16px" placeholder="Write in English..."></textarea>'
+   +'<button class="btn" id="wk" style="display:block;width:100%;margin-top:10px">تحقق</button></div><div id="wr"></div>';
+  $("#wk").onclick=function(){
+   var mine=norm($("#wi").value),model=norm(it.o[0]);
+   if(!mine){$("#wr").innerHTML='<div class="card"><p class="note">اكتب حاجة الأول.</p></div>';return}
+   var mw=model.split(" "),hit=mw.filter(function(w){return mine.split(" ").indexOf(w)>=0}).length;
+   var pct=Math.round(100*hit/mw.length);
+   $("#wk").disabled=true;
+   $("#wr").innerHTML='<div class="card" style="background:'+(pct>=70?"#ecfdf5":pct>=40?"#fefce8":"#fff1f2")+'">'
+    +'<div class="row"><b>'+(pct>=70?"✅ قريب جداً":pct>=40?"🟡 نص الطريق":"🔴 محتاج مراجعة")+'</b><span class="sp"></span><span class="chip">'+pct+'%</span></div>'
+    +'<p class="note" style="margin:.4em 0">الجملة الصح:</p><div class="en" style="direction:ltr;text-align:left;font-weight:700;font-size:17px">'+esc(it.o[0])+'</div><div style="margin-top:6px">'+spk(it.o[0])+'</div>'
+    +'<p class="note" style="margin-top:.6em">'+esc(it.e)+'</p></div>'
+    +'<button class="btn" id="wn" style="display:block;width:100%;margin-top:8px">التالي</button>';
+   if(pct>=70)good++;
+   speak(it.o[0],{rate:1});
+   $("#wn").onclick=function(){i++;q1()};
+  };
+ }
+ q1();
+}
 // ---------- timed listening challenge ----------
 function chal(){nav("review");
  var D=window.DLG||{},pool=[];
