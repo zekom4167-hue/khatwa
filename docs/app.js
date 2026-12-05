@@ -471,7 +471,8 @@ function bed(){nav("review");
   +'<div style="margin-top:16px"><a href="#/" style="color:#93c5fd;font-size:13px">خروج</a></div></div>';
  function show(){
   clearTimeout(timer);
-  if(i>=list.length){$("#bw").textContent="خلصنا";$("#ba").textContent="نوم هادي";$("#bc").textContent="راجعت "+list.length+" كلمة";return}
+  if(!$("#bw")){return}
+  if(i>=list.length){$("#bw").textContent="خلّصنا";$("#ba").textContent="نوم هادي";$("#bc").textContent="راجعت "+list.length+" كلمة";return}
   var w=list[i];
   $("#bw").textContent=w;$("#ba").textContent=(WORDS[w]&&WORDS[w].ar)||"";$("#bc").textContent=(i+1)+" / "+list.length;
   speak(w,{rate:.85});
