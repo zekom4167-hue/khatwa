@@ -8,7 +8,7 @@ try{require('./docs/data/nums.js')
 try{require('./docs/data/tr.js')
 try{require('./docs/data/fam.js')
 try{require('./docs/data/adv.js');require('./docs/data/adv2.js')}catch(e){console.error('adv',e.message)}}catch(e){console.error('fam',e.message)}}catch(e){console.error('tr',e.message)}}catch(e){console.error('nums',e.message)}}catch(e){console.error('colloc',e.message)}}catch(e){console.error('fixes',e.message)}}catch(e){console.error('phrases',e.message)}}catch(e){console.error('idioms',e.message)}
-try{require('./docs/data/c2.js');require('./docs/data/more3.js');require('./docs/data/more4.js');require('./docs/data/more5.js');require('./docs/data/more6.js');require('./docs/data/more7.js');require('./docs/data/more8.js');require('./docs/data/more9.js');require('./docs/data/more10.js');require('./docs/data/more11.js');require('./docs/data/more12.js');require('./docs/data/c2x.js');require('./docs/data/c2y.js')}catch(e){console.error('c2',e.message)}
+try{require('./docs/data/c2.js');require('./docs/data/more3.js');require('./docs/data/more4.js');require('./docs/data/more5.js');require('./docs/data/more6.js');require('./docs/data/more7.js');require('./docs/data/more8.js');require('./docs/data/more9.js');require('./docs/data/more10.js');require('./docs/data/more11.js');require('./docs/data/more12.js');require('./docs/data/c2x.js');require('./docs/data/c2y.js');require('./docs/data/c2z.js')}catch(e){console.error('c2',e.message)}
 const T=new Set();
 for(const l of window.DATA||[])for(const x of l.lessons){x.v.forEach(w=>T.add(w[0]));x.g.ex.forEach(e=>T.add(e[0]));(x.dlg||[]).forEach(d=>T.add(d[1]));(x.read?[x.read.en]:[]).forEach(t=>T.add(t))}
 for(const k in (window.DLG||{}))window.DLG[k].forEach(l=>T.add(l[1]));
