@@ -268,6 +268,7 @@ M = {
 }
 
 RULES = [
+    [r"^ابحث بالإنجليزية أو بالعربية في كل كلمات الدروس \((\d+) كلمة وعبارة\)\.$", "Search English or Arabic across every lesson word ($1 words and phrases)."],
     [r"^(\d+) \/ (\d+) دروس$", "$1 / $2 lessons"],
     [r"^درس (\d+) من (\d+)$", "Lesson $1 of $2"],
     [r"^فاضل (\d+) درس من (\d+)$", "$1 of $2 lessons left"],
