@@ -70,7 +70,7 @@ function stat(){var z=S.fs||1;if(document.body&&document.body.style.zoom!==Strin
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed,fam:fam,role:role,chal:chal,write:write,mix:mix,backup:backup}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat();langApply();langTrans(app);var nv=document.getElementById("nav");if(nv)langTrans(nv)}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed,fam:fam,role:role,chal:chal,write:write,mix:mix,backup:backup,adv:adv}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat();langApply();langTrans(app);var nv=document.getElementById("nav");if(nv)langTrans(nv)}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -89,6 +89,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/adv"><div class="badge" style="background:#1e293b">🎩</div><div class="sp"><h3>محادثات متقدمة</h3><small>6 محادثات C1–C2: تفاوض، مقابلة، سيمينار وشكاوى، بجمل أطول وملاحظات لغوية</small></div></a>';
 h+='<a class="card lvl" href="#/backup"><div class="badge" style="background:#475569">💾</div><div class="sp"><h3>نسخة احتياطية</h3><small>نزّل تقدمك في ملف وارجعه لو غيّرت الموبايل</small></div></a>';
 h+='<a class="card lvl" href="#/mix"><div class="badge" style="background:#0d9488">🧪</div><div class="sp"><h3>اختبار شامل</h3><small>10 أسئلة عشوائية من كل المهارات في جولة واحدة</small></div></a>';
 h+='<a class="card lvl" href="#/write"><div class="badge" style="background:#4f46e5">✍️</div><div class="sp"><h3>تدريب الكتابة</h3><small>اكتب 8 جمل بالإنجليزي وشوف الجملة الصح والسبب</small></div></a>';
@@ -254,6 +255,21 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- advanced conversations ----------
+function adv(h){nav("review");var L=window.ADV||[];
+ if(!L.length){app.innerHTML='<p class="note">مفيش محتوى.</p>';return}
+ if(h[1]!==undefined&&L[+h[1]]){
+  var d=L[+h[1]];
+  app.innerHTML='<div class="row"><a href="#/adv" class="btn sec sm">→ كل المحادثات</a><span class="chip">'+esc(d.lv)+'</span></div>'
+   +'<h2>'+esc(d.t)+'</h2><p class="note">'+esc(d.ta)+' • '+d.l.length+' جملة</p>'
+   +'<div class="card" style="background:#f1f5f9"><b>💡 ملاحظة لغوية</b><p class="note" style="margin:.4em 0 0">'+esc(d.tip)+'</p></div>'
+   +'<button class="btn" id="aplay" style="display:block;width:100%;margin-bottom:10px">▶️ اسمع الحوار كله</button>'
+   +d.l.map(function(x){return '<div class="card" style="margin:8px 0"><div class="row"><b>'+esc(x[0])+'</b><span class="sp"></span>'+spk(x[1])+'</div><div class="en" style="direction:ltr;text-align:left;font-weight:600;font-size:16px">'+esc(x[1])+'</div><div class="a" style="font-size:14px">'+esc(x[2])+'</div></div>'}).join("");
+  $("#aplay").onclick=function(){var i=0;(function step(){if(i>=d.l.length)return;var t=d.l[i][1];speak(t,{rate:1});var wait=1200+t.length*70;i++;setTimeout(step,wait)})()};
+  return}
+ app.innerHTML='<h2>🎩 محادثات متقدمة</h2><p class="note">'+L.length+' محادثات واقعية بمستوى C1–C2: مقابلات، تفاوض، مراجعات شغل، تشخيص طبي، سيمينار، وشكاوى. جمل أطول وتراكيب أدق، وكل محادثة معاها ملاحظة لغوية.</p>'
+  +L.map(function(d,i){return '<a class="card lvl" href="#/adv/'+i+'"><div class="badge" style="background:#1e293b">'+esc(d.lv)+'</div><div class="sp"><h3>'+esc(d.t)+'</h3><small>'+esc(d.ta)+' • '+d.l.length+' جملة</small></div></a>'}).join("");
+}
 // ---------- backup and restore ----------
 function backup(){nav("progress");
  var done=Object.keys(S.done).length,words=Object.keys(S.srs).length;
