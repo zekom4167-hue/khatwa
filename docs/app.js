@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/num"><div class="badge" style="background:#be123c">🔢</div><div class="sp"><h3>الأرقام والتواريخ</h3><small>49 عنصر مسموع: أرقام وسنوات وفلوس ووقت وتواريخ، مع اختبار سماع</small></div></a>';
 h+='<a class="card lvl" href="#/cert"><div class="badge" style="background:#0f172a">🎓</div><div class="sp"><h3>شهادات الإتمام</h3><small>شهادة صورة لكل مستوى تخلصه، بتتولد على جهازك</small></div></a>';
 h+='<a class="card lvl" href="#/plan"><div class="badge" style="background:#1e40af">📅</div><div class="sp"><h3>خطة النهاردة</h3><small>5 مهام قصيرة على مقاس مستواك، من 20 لـ 40 دقيقة</small></div></a>';
 h+='<a class="card lvl" href="#/fix"><div class="badge" style="background:#b45309">🔧</div><div class="sp"><h3>تصحيح الأخطاء</h3><small>24 خطأ شائع من العربي في الإنجليزي، مع التصحيح والسبب</small></div></a>';
@@ -238,6 +239,35 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- numbers and dates ----------
+function num(h){nav("review");var L=window.NUMS||[];
+ var TY={n:"أرقام",y:"سنوات",p:"فلوس",t:"الوقت",d:"تواريخ",f:"تليفونات"};
+ if(h[1]==="quiz"){
+  var its=pick(L,Math.min(10,L.length)),i=0,ok=0;
+  function q1(){
+   if(i>=its.length){var sc=Math.round(ok/its.length*100);addXp(ok*3);save();app.innerHTML='<div class="card center"><h2>🔢 انتهت الجولة</h2><div class="big-score">'+sc+'%</div><p>'+ok+' من '+its.length+' • +'+ok*3+' نقطة</p><a class="btn" href="#/num/quiz">جولة جديدة</a> <a class="btn sec" href="#/num">القائمة</a></div>';stat();return}
+   var it=its[i],pool=L.filter(function(x){return x[0]===it[0]&&x[2]!==it[2]}).map(function(x){return x[2]});
+   var wrong=pick(pool,Math.min(3,pool.length));
+   while(wrong.length<3){var r=L[Math.floor(Math.random()*L.length)];if(r[2]!==it[2]&&wrong.indexOf(r[2])<0)wrong.push(r[2])}
+   var opts=shuffle([it[2]].concat(wrong));
+   app.innerHTML='<div class="row"><a href="#/num" class="btn sec sm">→ رجوع</a><span class="chip">'+(i+1)+' / '+its.length+'</span></div>'
+    +'<div class="card center"><p class="note">اسمع واختار اللي سمعته ('+TY[it[0]]+')</p><button id="np" class="btn" style="font-size:22px;padding:14px 28px">🔊 اسمع</button><div id="no" style="margin-top:16px"></div><div id="nf"></div></div>';
+   var box=$("#no");
+   $("#np").onclick=function(){speak(it[1],{rate:1})};
+   speak(it[1],{rate:1});
+   opts.forEach(function(o){var b=document.createElement("button");b.className="btn sec";b.style.display="block";b.style.width="100%";b.style.margin="6px 0";b.style.direction="ltr";b.style.fontSize="18px";b.textContent=o;
+    b.onclick=function(){[].forEach.call(box.children,function(x){x.disabled=true});var good=(o===it[2]);
+     if(good){ok++;b.style.background="#059669";b.style.color="#fff"}else{b.style.background="#e11d48";b.style.color="#fff";[].forEach.call(box.children,function(x){if(x.textContent===it[2]){x.style.background="#059669";x.style.color="#fff"}})}
+     $("#nf").innerHTML='<div class="card" style="margin-top:12px;background:'+(good?"#ecfdf5":"#fff1f2")+'"><p><b>'+(good?"✅ صح":"❌ الصح:")+'</b> <span style="direction:ltr;font-weight:700">'+esc(it[2])+'</span></p><p class="note" style="direction:ltr;text-align:center">'+esc(it[1])+'</p></div>';
+     setTimeout(function(){i++;q1()},good?1100:1900)};
+    box.appendChild(b)})}
+  q1();return}
+ var g={};
+ L.forEach(function(x){(g[x[0]]=g[x[0]]||[]).push(x)});
+ app.innerHTML='<h2>🔢 الأرقام والتواريخ</h2><p class="note">'+L.length+' عنصر مسموع: أرقام، سنوات، فلوس، وقت، تواريخ، وأرقام تليفون. دي أكتر حاجة بتتلخبط في السماع.</p>'
+  +'<a class="btn" href="#/num/quiz" style="display:block;text-align:center;margin-bottom:10px">🎧 اختبر نفسك (١٠ أسئلة)</a>'
+  +Object.keys(g).map(function(k){return '<div class="card"><h3 style="margin:0 0 8px">'+TY[k]+'</h3>'+g[k].map(function(x){return '<div class="vw" style="border-bottom:1px solid #e2e8f0;padding:8px 0"><div class="sp"><div class="w" style="direction:ltr;font-size:18px;font-weight:700">'+esc(x[2])+'</div><div class="a" style="direction:ltr;font-size:14px">'+esc(x[1])+'</div></div>'+spk(x[1])+'</div>'}).join("")+'</div>'}).join("");
+}
 // ---------- certificates ----------
 function arDate(d){var m=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];var p=String(d).split("-");if(p.length!==3)return d;return (+p[2])+" "+m[(+p[1])-1]+" "+p[0]}
 function canCount(lvid){var n=0;(window.STD||[]).forEach(function(s){if(s.id===lvid)s.can.forEach(function(c){n++})});return n}
