@@ -1,0 +1,13 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});r.end(d)}})}).listen(8403);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8403/index.html#/lesson/c2-21');await new Promise(r=>setTimeout(r,1800));
+await pg.screenshot({path:'/downloads/c2_diplomatic.png'});
+console.log('TITLE:',await pg.evaluate(()=>document.getElementById('app').innerText.split('\n').slice(0,3).join(' | ')));
+await pg.evaluate(()=>{const k='khatwa.v1';const S=JSON.parse(localStorage.getItem(k)||'{}');S.lang='en';localStorage.setItem(k,JSON.stringify(S))});
+await pg.reload();await new Promise(r=>setTimeout(r,1600));
+await pg.goto('http://localhost:8403/index.html#/level/C2');await new Promise(r=>setTimeout(r,1200));
+await pg.screenshot({path:'/downloads/en_c2_level.png'});
+console.log('EN_LEVEL:',await pg.evaluate(()=>document.getElementById('app').innerText.split('\n').slice(0,4).join(' | ')));
+console.log('ERRS:',errs.slice(0,3));await b.close();process.exit()})();
