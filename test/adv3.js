@@ -1,0 +1,17 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});r.end(d)}})}).listen(8402);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8402/index.html#/adv');await new Promise(r=>setTimeout(r,1800));
+console.log('CARDS:',await pg.evaluate(()=>document.querySelectorAll('a[href^="#/adv/"]').length));
+console.log('ADV_N:',await pg.evaluate(()=>window.ADV.length));
+await pg.goto('http://localhost:8402/index.html#/adv/8');await new Promise(r=>setTimeout(r,1200));
+console.log('TITLE:',await pg.evaluate(()=>document.getElementById('app').innerText.split('\n').slice(0,3).join(' | ')));
+console.log('LINES:',await pg.evaluate(()=>document.querySelectorAll('[data-t]').length));
+const au=1;
+await new Promise(r=>setTimeout(r,600));
+console.log('AUDIO_CHECK:',await pg.evaluate(()=>{const ids=window.AUDIO||{};const s=window.ADV[8].l[0][1];return (ids[s]||'MISSING')+' len='+(window.ADV[8].l.length)}));
+await pg.screenshot({path:'/downloads/adv3.png'});
+await pg.goto('http://localhost:8402/index.html#/home');await new Promise(r=>setTimeout(r,1000));
+console.log('HOME_ADV:',await pg.evaluate(()=>{const t=document.getElementById('app').innerText;const i=t.indexOf('محادثات متقدمة');return t.slice(i-30,i+20).replace(/\n/g,' ')}));
+console.log('ERRS:',errs.slice(0,3));await b.close();process.exit()})();

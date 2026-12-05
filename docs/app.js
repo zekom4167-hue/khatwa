@@ -89,7 +89,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
-h+='<a class="card lvl" href="#/adv"><div class="badge" style="background:#1e293b">🎩</div><div class="sp"><h3>محادثات متقدمة</h3><small>6 محادثات C1–C2: تفاوض، مقابلة، سيمينار وشكاوى، بجمل أطول وملاحظات لغوية</small></div></a>';
+h+='<a class="card lvl" href="#/adv"><div class="badge" style="background:#1e293b">🎩</div><div class="sp"><h3>محادثات متقدمة</h3><small>'+(window.ADV||[]).length+' محادثات C1–C2: تفاوض، مقابلة، سيمينار وشكاوى، بجمل أطول وملاحظات لغوية</small></div></a>';
 h+='<a class="card lvl" href="#/backup"><div class="badge" style="background:#475569">💾</div><div class="sp"><h3>نسخة احتياطية</h3><small>نزّل تقدمك في ملف وارجعه لو غيّرت الموبايل</small></div></a>';
 h+='<a class="card lvl" href="#/mix"><div class="badge" style="background:#0d9488">🧪</div><div class="sp"><h3>اختبار شامل</h3><small>10 أسئلة عشوائية من كل المهارات في جولة واحدة</small></div></a>';
 h+='<a class="card lvl" href="#/write"><div class="badge" style="background:#4f46e5">✍️</div><div class="sp"><h3>تدريب الكتابة</h3><small>اكتب 8 جمل بالإنجليزي وشوف الجملة الصح والسبب</small></div></a>';
