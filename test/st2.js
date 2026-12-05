@@ -1,0 +1,17 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});r.end(d)}})}).listen(8390);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8390/index.html#/progress');await new Promise(r=>setTimeout(r,2200));
+console.log('BTNS:',await pg.evaluate(()=>document.querySelectorAll('.fsz').length));
+console.log('ZOOM0:',await pg.evaluate(()=>document.body.style.zoom||'(none)'));
+await pg.screenshot({path:'/downloads/settings.png'});
+await pg.evaluate(()=>document.querySelector('.fsz[data-z="1.25"]').click());await new Promise(r=>setTimeout(r,500));
+console.log('ZOOM1:',await pg.evaluate(()=>document.body.style.zoom));
+await pg.screenshot({path:'/downloads/settings2.png'});
+await pg.reload();await new Promise(r=>setTimeout(r,1600));
+console.log('ZOOM_RELOAD:',await pg.evaluate(()=>document.body.style.zoom));
+await pg.evaluate(()=>{location.hash='#/progress'});await new Promise(r=>setTimeout(r,800));
+await pg.click('#exp');await new Promise(r=>setTimeout(r,800));
+console.log('HASH:',await pg.evaluate(()=>location.hash),'HAS_SCREEN:',await pg.evaluate(()=>document.querySelector('#app').innerText.indexOf('نسخة احتياطية')>=0));
+console.log('ERRS:',errs);await b.close();process.exit()})();
