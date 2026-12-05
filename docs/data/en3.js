@@ -5,12 +5,15 @@ window.ENMAP=Object.assign(window.ENMAP||{},{
 "10 جمل مسموعة، كل واحدة عندك 12 ثانية تختار معناها العربي. التحدي في السرعة، مش في الصعوبة.":"10 spoken sentences. You have 12 seconds each to pick the Arabic meaning. The challenge is speed, not difficulty.",
 "اقرأ النص في سرعتك الطبيعية، واضغط \"خلصت\" لما توصل لآخره. بنحسب كلمة في الدقيقة. النص من مستوى C2.":"Read the text at your natural speed and press \"Done\" when you reach the end. We count words per minute. The text is C2 level.",
 "🔄 نص تاني":"🔄 Another text",
-"متوسط":"Average"
+"متوسط":"Average",
+"أرقام، سنوات، فلوس، وقت، تواريخ، وأرقام تليفون. دي أكتر حاجة بتتلخبط في السماع.":"numbers, years, money, time, dates and phone numbers. These are the things people mix up most when listening.",
+"🎯 اختبر نفسك (٨ أسئلة)":"🎯 Test yourself (8 questions)","🎯 اختبر نفسك (١٠ أسئلة)":"🎯 Test yourself (10 questions)","🎧 اختبر نفسك (١٠ أسئلة)":"🎧 Test yourself (10 questions)"
 });
 window.ENRULES=(window.ENRULES||[]).concat([
 ["^(\\d+) جملة • (.+?) و (.+)$","$1 lines • $2 and $3"],
 ["^(\\d+) عبارات • (.+)$","$1 phrases • $2"],
 ["^(\\d+) تركيبة • (.+)$","$1 collocations • $2"],
+["^(\\d+) عنصر مسموع: أرقام، سنوات، فلوس، وقت، تواريخ، وأرقام تليفون\\. دي أكتر حاجة بتتلخبط في السماع\\.$","$1 audio items: numbers, years, money, time, dates and phone numbers. These are the things people mix up most when listening."],
 ["^(\\d+) درس$","$1 lessons"],
 ["^اقرأ النص في سرعتك الطبيعية، واضغط \"خلصت\" لما توصل لآخره\. بنحسب كلمة في الدقيقة\. النص من مستوى (\\S+)\.$","Read the text at your natural speed and press \"Done\" when you reach the end. We count words per minute. The text is $1 level."],
 ["^(\\d+) جملة متاحة من محادثات التطبيق\\.$","$1 sentences available from the app conversations."],
