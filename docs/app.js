@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -83,7 +83,8 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  else h+='<div class="card center"><h2>🎉 أنهيت كل الدروس!</h2><p>راجع الكلمات واختبر نفسك في اختبارات المستويات.</p></div>';
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
- h+='<a class="card lvl" href="#/build"><div class="badge" style="background:#f59e0b">🧩</div><div class="sp"><h3>بناء الجملة</h3><small>رتّب الكلمات وابنِ جملة كاملة من كل مستوى</small></div></a>';
+ h+='<a class="card lvl" href="#/grammar"><div class="badge" style="background:#0ea5e9">📚</div><div class="sp"><h3>مكتبة القواعد</h3><small>كل القواعد في مكان واحد مع البحث والأمثلة</small></div></a>';
+h+='<a class="card lvl" href="#/build"><div class="badge" style="background:#f59e0b">🧩</div><div class="sp"><h3>بناء الجملة</h3><small>رتّب الكلمات وابنِ جملة كاملة من كل مستوى</small></div></a>';
 h+='<a class="card lvl" href="#/search"><div class="badge" style="background:#475569">🔎</div><div class="sp"><h3>قاموس خطوة</h3><small>ابحث عن أي كلمة بالإنجليزية أو العربية</small></div></a>';
  h+='<a class="card lvl" href="#/mistakes"><div class="badge" style="background:#e11d48">📝</div><div class="sp"><h3>دفتر أخطائي</h3><small>'+Object.keys(S.miss).length+' سؤال للمراجعة</small></div></a>';
  h+='<a class="card lvl" href="#/dict"><div class="badge" style="background:#0891b2">🎧</div><div class="sp"><h3>الإملاء السمعي</h3><small>استمع واكتب ١٠ كلمات</small></div></a>';
@@ -231,6 +232,25 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- grammar library ----------
+function grammar(h){nav("review");
+ var all=[];LV.forEach(function(l){l.lessons.forEach(function(x){if(x.g&&x.g.t)all.push({lv:l.id,name:l.name,color:l.color,lid:x.id,lt:x.t,en:x.en,g:x.g})})});
+ var cur="";
+ function norm(t){return String(t||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
+ app.innerHTML='<h2>📚 مكتبة القواعد</h2><p class="note">كل نقاط القواعد في التطبيق ('+all.length+' نقطة) مع الأمثلة والصوت، وكل نقطة مفتوحة من درسها.</p>'
+  +'<input id="gq" class="en" style="width:100%;padding:12px;font-size:16px;border-radius:12px;border:1px solid #cbd5e1;direction:ltr" placeholder="Search grammar... / ابحث في القواعد" autocomplete="off">'
+  +'<div id="gchips" class="row" style="margin:10px 0;flex-wrap:wrap"></div><div id="gl" class="card"></div>';
+ var lvs=[""].concat(LV.map(function(l){return l.id}));
+ function chips(){var c=$("#gchips");c.innerHTML=lvs.map(function(v){return '<button data-v="'+v+'" style="font-family:inherit;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:'+(cur===v?"#1e40af":"#f1f5f9")+';color:'+(cur===v?"#fff":"#0f172a")+'">'+(v||"الكل")+'</button>'}).join("");
+  [].forEach.call(c.querySelectorAll("button"),function(b){b.onclick=function(){cur=b.getAttribute("data-v");chips();run()}})}
+ function run(){var q=norm($("#gq").value.trim());
+  var r=all.filter(function(x){if(cur&&x.lv!==cur)return false;if(!q)return true;return norm(x.g.t).indexOf(q)>=0||norm(x.g.b.replace(/<[^>]+>/g," ")).indexOf(q)>=0||norm(x.lt).indexOf(q)>=0||norm(x.en).indexOf(q)>=0});
+  $("#gl").innerHTML=r.length?('<p class="note">'+r.length+' نتيجة</p>'+r.slice(0,40).map(function(x){
+   return '<div style="border-bottom:1px solid #e2e8f0;padding:10px 0"><div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:17px">'+esc(x.g.t)+'</b><span class="chip" style="background:'+x.color+';color:#fff">'+x.lv+'</span></div>'
+    +'<div style="margin:6px 0;line-height:1.8">'+x.g.b+'</div>'
+    +(x.g.ex||[]).map(function(e){return '<div class="vw"><div class="sp"><div class="w" style="direction:ltr">'+esc(e[0])+'</div><div class="a">'+esc(e[1])+'</div></div>'+spk(e[0])+'</div>'}).join("")
+    +'<a class="note" href="#/lesson/'+x.lid+'/grammar">الدرس: '+esc(x.lt)+' →</a></div>'}).join("")):'<p class="note">لا توجد نتائج.</p>'}
+ $("#gq").oninput=run;chips();run()}
 // ---------- sentence builder ----------
 function build(h){nav("review");var lv=h[1];
  if(!lv){var o='<h2>🧩 بناء الجملة</h2><p class="note">رتّب الكلمات الإنجليزية لتكوين الجملة الصحيحة. بنيت حتى الآن '+S.bld+' جملة.</p>';
