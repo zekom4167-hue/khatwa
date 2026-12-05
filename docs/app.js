@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/week"><div class="badge" style="background:#1d4ed8">📊</div><div class="sp"><h3>لوحة الأسبوع</h3><small>نقاطك ودروسك آخر 7 أيام في صورة تنفع تبعتها</small></div></a>';
 h+='<a class="card lvl" href="#/tr"><div class="badge" style="background:#7e22ce">🔁</div><div class="sp"><h3>تدريبات الترجمة</h3><small>24 جملة عربية واختار الترجمة الطبيعية، مع سبب كل اختيار</small></div></a>';
 h+='<a class="card lvl" href="#/speed"><div class="badge" style="background:#0891b2">⚡</div><div class="sp"><h3>سرعة القراءة</h3><small>اقرأ نص واحسب كلمتك في الدقيقة، وأفضل نتيجة محفوظة</small></div></a>';
 h+='<a class="card lvl" href="#/num"><div class="badge" style="background:#be123c">🔢</div><div class="sp"><h3>الأرقام والتواريخ</h3><small>49 عنصر مسموع: أرقام وسنوات وفلوس ووقت وتواريخ، مع اختبار سماع</small></div></a>';
@@ -241,6 +242,36 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- weekly board ----------
+function weekDays(){var out=[],d=new Date();for(var i=6;i>=0;i--){var x=new Date(d.getTime()-i*86400000);out.push(x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2))}return out}
+function weekStats(){var days=weekDays(),xp=days.map(function(d){return S.daily[d]||0});
+ var lessons=Object.keys(S.done).filter(function(k){var dt=S.done[k].date;return days.indexOf(dt)>=0}).length;
+ var reads=Object.keys(S.rd||{}).length;
+ return {days:days,xp:xp,total:xp.reduce(function(a,b){return a+b},0),lessons:lessons,words:Object.keys(S.srs||{}).length,reads:reads,best:Math.max.apply(null,xp),streak:S.streak||0}}
+function weekCanvas(W){var c=document.createElement("canvas");c.width=1000;c.height=700;var x=c.getContext("2d");
+ var g=x.createLinearGradient(0,0,1000,700);g.addColorStop(0,"#0f172a");g.addColorStop(1,"#1d4ed8");x.fillStyle=g;x.fillRect(0,0,1000,700);
+ x.strokeStyle="#38bdf8";x.lineWidth=4;x.strokeRect(30,30,940,640);
+ x.textAlign="center";x.fillStyle="#fff";x.font="800 44px sans-serif";x.fillText("أسبوعي مع خطوة",500,110);
+ x.fillStyle="#bae6fd";x.font="500 22px sans-serif";x.fillText(W.total+" نقطة • "+W.lessons+" درس مكتمل • "+W.streak+" أيام متواصلة",500,160);
+ var max=Math.max(10,W.best),bw=90,gap=30,x0=130,base=560;
+ for(var i=0;i<7;i++){var h=Math.round((W.xp[i]/max)*300),bx=x0+i*(bw+gap);
+  x.fillStyle="#1e293b";x.fillRect(bx,base-300,bw,300);
+  x.fillStyle="#38bdf8";x.fillRect(bx,base-h,bw,h);
+  x.fillStyle="#e2e8f0";x.font="600 18px sans-serif";x.fillText(String(W.xp[i]),bx+bw/2,base-h-12);
+  var dt=W.days[i].split("-");x.fillStyle="#94a3b8";x.font="400 16px sans-serif";x.fillText(dt[2]+"/"+dt[1],bx+bw/2,base+26)}
+ x.fillStyle="#93c5fd";x.font="400 18px sans-serif";x.fillText("خطوة • كل يوم خطوة",500,650);
+ return c}
+function week(){nav("progress");var W=weekStats();
+ var max=Math.max(10,W.best);
+ app.innerHTML='<h2>📊 لوحة الأسبوع</h2><p class="note">آخر 7 أيام: '+W.total+' نقطة • '+W.lessons+' درس مكتمل • '+W.words+' كلمة في المراجعة • '+W.streak+' يوم متواصل.</p>'
+  +'<div class="card"><div style="display:flex;align-items:flex-end;gap:8px;height:150px;direction:ltr">'
+  +W.xp.map(function(v,i){var h=Math.max(4,Math.round(v/max*140));return '<div style="flex:1;text-align:center"><div style="font-size:11px;color:#64748b">'+v+'</div><div style="height:'+h+'px;background:'+(v?"#1e40af":"#e2e8f0")+';border-radius:6px 6px 0 0"></div><div style="font-size:10px;color:#64748b">'+W.days[i].slice(8)+'/'+W.days[i].slice(5,7)+'</div></div>'}).join("")
+  +'</div></div>'
+  +'<div class="card"><div class="row"><span>الدروس المكتملة</span><span class="sp"></span><b>'+W.lessons+'</b></div><div class="row"><span>الكلمات في المراجعة</span><span class="sp"></span><b>'+W.words+'</b></div><div class="row"><span>نصوص قرأتها</span><span class="sp"></span><b>'+W.reads+'</b></div><div class="row"><span>أعلى يوم</span><span class="sp"></span><b>'+W.best+' نقطة</b></div></div>'
+  +'<button class="btn" id="wdl" style="display:block;width:100%;margin-top:10px">⬇️ حمّل صورة الأسبوع</button>'
+  +'<p class="note">الصورة بتتولد على جهازك وبتنفع تبعتها لأي حد أو تحطها في جروب المذاكرة.</p>';
+ $("#wdl").onclick=function(){var c=weekCanvas(W);var a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="Khatwa-week.png";document.body.appendChild(a);a.click();a.remove()};
+}
 // ---------- translation drills ----------
 function tr(h){nav("review");var L=window.TRANS||[];
  var its=pick(L,Math.min(8,L.length)),i=0,ok=0;
