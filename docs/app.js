@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed,tr:tr,week:week,bed:bed}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/bed"><div class="badge" style="background:#0b1220">🌙</div><div class="sp"><h3>مراجعة قبل النوم</h3><small>20 كلمة بصوت هادي وشاشة غامقة، بتتقدم لوحدها</small></div></a>';
 h+='<a class="card lvl" href="#/week"><div class="badge" style="background:#1d4ed8">📊</div><div class="sp"><h3>لوحة الأسبوع</h3><small>نقاطك ودروسك آخر 7 أيام في صورة تنفع تبعتها</small></div></a>';
 h+='<a class="card lvl" href="#/tr"><div class="badge" style="background:#7e22ce">🔁</div><div class="sp"><h3>تدريبات الترجمة</h3><small>24 جملة عربية واختار الترجمة الطبيعية، مع سبب كل اختيار</small></div></a>';
 h+='<a class="card lvl" href="#/speed"><div class="badge" style="background:#0891b2">⚡</div><div class="sp"><h3>سرعة القراءة</h3><small>اقرأ نص واحسب كلمتك في الدقيقة، وأفضل نتيجة محفوظة</small></div></a>';
@@ -242,6 +243,29 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- bedtime review ----------
+function bed(){nav("review");
+ var pool=dueWords().filter(function(w){return WORDS[w]&&WORDS[w].ar});if(pool.length<5)pool=Object.keys(WORDS).filter(function(w){return WORDS[w]&&WORDS[w].ar});
+ var list=pick(pool,Math.min(20,pool.length)),i=0,paused=false,timer=null;
+ app.innerHTML='<div style="background:#0b1220;color:#e2e8f0;border-radius:18px;padding:26px 16px;min-height:430px;text-align:center">'
+  +'<div style="font-size:13px;opacity:.7">مراجعة هادية قبل النوم</div>'
+  +'<div id="bw" style="font-size:34px;font-weight:800;direction:ltr;margin:40px 0 10px"></div>'
+  +'<div id="ba" style="font-size:19px;color:#93c5fd;min-height:26px"></div>'
+  +'<div id="bc" style="font-size:12px;opacity:.6;margin-top:24px"></div>'
+  +'<div style="margin-top:30px"><button class="btn sec" id="bpause">⏸ وقف</button> <button class="btn sec" id="bnext">التالي ⏭</button></div>'
+  +'<div style="margin-top:16px"><a href="#/" style="color:#93c5fd;font-size:13px">خروج</a></div></div>';
+ function show(){
+  clearTimeout(timer);
+  if(i>=list.length){$("#bw").textContent="خلصنا";$("#ba").textContent="نوم هادي";$("#bc").textContent="راجعت "+list.length+" كلمة";return}
+  var w=list[i];
+  $("#bw").textContent=w;$("#ba").textContent=(WORDS[w]&&WORDS[w].ar)||"";$("#bc").textContent=(i+1)+" / "+list.length;
+  speak(w,{rate:.85});
+  if(!paused)timer=setTimeout(function(){i++;show()},2300+55*w.length);
+ }
+ $("#bpause").onclick=function(){paused=!paused;this.textContent=paused?"▶ كمل":"⏸ وقف";if(paused)clearTimeout(timer);else show()};
+ $("#bnext").onclick=function(){i++;show()};
+ show();
+}
 // ---------- weekly board ----------
 function weekDays(){var out=[],d=new Date();for(var i=6;i>=0;i--){var x=new Date(d.getTime()-i*86400000);out.push(x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2))}return out}
 function weekStats(){var days=weekDays(),xp=days.map(function(d){return S.daily[d]||0});

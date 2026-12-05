@@ -1,0 +1,16 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});r.end(d)}})}).listen(8383);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8383/index.html#/bed');await new Promise(r=>setTimeout(r,2200));
+const w1=await pg.evaluate(()=>document.querySelector('#bw').innerText+' | '+document.querySelector('#ba').innerText+' | '+document.querySelector('#bc').innerText);
+console.log('W1:',w1);
+await pg.screenshot({path:'/downloads/bed.png'});
+await pg.click('#bnext');await new Promise(r=>setTimeout(r,500));
+console.log('W2:',await pg.evaluate(()=>document.querySelector('#bw').innerText+' | '+document.querySelector('#bc').innerText));
+await pg.click('#bpause');await new Promise(r=>setTimeout(r,400));
+console.log('PAUSE:',await pg.evaluate(()=>document.querySelector('#bpause').innerText));
+const before=await pg.evaluate(()=>document.querySelector('#bw').innerText);
+await new Promise(r=>setTimeout(r,3000));
+console.log('STILL:',before===await pg.evaluate(()=>document.querySelector('#bw').innerText));
+console.log('ERRS:',errs);await b.close();process.exit()})();
