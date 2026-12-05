@@ -1,0 +1,17 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.mp3')?'audio/mpeg':'text/html'});r.end(d)}})}).listen(8374);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8374/index.html#/colloc');await new Promise(r=>setTimeout(r,2200));
+console.log('VERBS:',await pg.evaluate(()=>document.querySelectorAll('a[href^="#/colloc/"]').length));
+await pg.screenshot({path:'/downloads/colloc.png'});
+await pg.goto('http://localhost:8374/index.html#/colloc/0');await new Promise(r=>setTimeout(r,900));
+console.log('ROWS:',await pg.evaluate(()=>document.querySelectorAll('.vw').length));
+console.log('AUDIO200:',await pg.evaluate(async()=>{const t=document.querySelector('.vw button[data-s]').getAttribute('data-s');const id=window.AUDIO&&window.AUDIO[t];if(!id)return 'no-id';const r=await fetch('audio/n_'+id+'.mp3');return r.status}));
+await pg.screenshot({path:'/downloads/colloc1.png'});
+await pg.goto('http://localhost:8374/index.html#/colloc');await new Promise(r=>setTimeout(r,900));
+await pg.type('#cq','decision');await new Promise(r=>setTimeout(r,500));
+console.log('SEARCH:',await pg.evaluate(()=>document.querySelectorAll('.vw').length));
+await pg.goto('http://localhost:8374/index.html#/fix');await new Promise(r=>setTimeout(r,900));
+console.log('FIX_DUP:',await pg.evaluate(()=>{const w=document.querySelector('#fw').innerText.trim();return [].slice.call(document.querySelectorAll('#fo button')).filter(x=>x.textContent===w).length}));
+console.log('ERRS:',errs);await b.close();process.exit()})();
