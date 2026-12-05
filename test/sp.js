@@ -1,0 +1,14 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join(process.argv[2],q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});r.end(d)}})}).listen(8380);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:900});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8380/index.html#/speed');await new Promise(r=>setTimeout(r,2000));
+console.log('WORDS:',await pg.evaluate(()=>document.querySelector('.chip').innerText));
+await pg.screenshot({path:'/downloads/speed.png'});
+await pg.click('#spstart');await new Promise(r=>setTimeout(r,3200));
+console.log('TIMER:',await pg.evaluate(()=>document.querySelector('#sptime').innerText));
+await pg.click('#spdone');await new Promise(r=>setTimeout(r,600));
+console.log('RESULT:',await pg.evaluate(()=>document.querySelector('#app').innerText.replace(/\n+/g,' | ').slice(0,150)));
+console.log('BEST:',await pg.evaluate(()=>{const S=JSON.parse(localStorage.getItem('khatwa.v1'));return JSON.stringify({spd:S.spd,xp:S.xp})}));
+await pg.screenshot({path:'/downloads/speed2.png'});
+console.log('ERRS:',errs);await b.close();process.exit()})();

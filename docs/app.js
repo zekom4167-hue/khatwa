@@ -65,7 +65,7 @@ function stat(){$("#topstat").innerHTML='<span>🔥 '+S.streak+'</span><span>⭐
 function nav(k){[].forEach.call(document.querySelectorAll("nav a"),function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)})}
 // ---------- router ----------
 function go(){stopSpeech();window.scrollTo(0,0);var h=location.hash.replace(/^#\/?/,"").split("/");var r=h[0]||"home";
- try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
+ try{({home:home,levels:levels,level:level,lesson:lesson,review:review,exam:exam,progress:progress,place:place,news:news,alphabet:alphabet,about:about,verbs:verbs,pairs:pairs,fav:fav,read:read,dict:dict,listen:listen,mistakes:mistakes,standards:standards,vocab:vocabTest,shadow:shadow,search:search,build:build,grammar:grammar,idioms:idioms,phrase:phrase,fix:fix,colloc:colloc,plan:plan,cert:cert,num:num,speed:speed}[r]||home)(h)}catch(e){app.innerHTML='<div class="card">حدث خطأ غير متوقع. <a href="#/">العودة للرئيسية</a></div>';console.error(e)}stat()}
 window.addEventListener("hashchange",go);
 // ---------- screens ----------
 function goal(){return S.goal||50}
@@ -84,6 +84,7 @@ function home(){nav("home");var nl=nextLesson(),due=dueWords().length,first=!Obj
  h+='<a class="card lvl" href="#/listen"><div class="badge" style="background:#6366f1">👂</div><div class="sp"><h3>فهم المسموع</h3><small>استمع لحوارات واختر المعنى</small></div></a>';
  h+='<a class="card lvl" href="#/shadow"><div class="badge" style="background:#059669">🗣️</div><div class="sp"><h3>تدريب الترديد</h3><small>استمع وردّد الجملة بصوتك بنفس الإيقاع</small></div></a>';
  h+='<a class="card lvl" href="#/colloc"><div class="badge" style="background:#7c3aed">🧩</div><div class="sp"><h3>التركيبات الثابتة</h3><small>45 تركيبة مع make / do / take / have / get وجمل مسموعة</small></div></a>';
+h+='<a class="card lvl" href="#/speed"><div class="badge" style="background:#0891b2">⚡</div><div class="sp"><h3>سرعة القراءة</h3><small>اقرأ نص واحسب كلمتك في الدقيقة، وأفضل نتيجة محفوظة</small></div></a>';
 h+='<a class="card lvl" href="#/num"><div class="badge" style="background:#be123c">🔢</div><div class="sp"><h3>الأرقام والتواريخ</h3><small>49 عنصر مسموع: أرقام وسنوات وفلوس ووقت وتواريخ، مع اختبار سماع</small></div></a>';
 h+='<a class="card lvl" href="#/cert"><div class="badge" style="background:#0f172a">🎓</div><div class="sp"><h3>شهادات الإتمام</h3><small>شهادة صورة لكل مستوى تخلصه، بتتولد على جهازك</small></div></a>';
 h+='<a class="card lvl" href="#/plan"><div class="badge" style="background:#1e40af">📅</div><div class="sp"><h3>خطة النهاردة</h3><small>5 مهام قصيرة على مقاس مستواك، من 20 لـ 40 دقيقة</small></div></a>';
@@ -239,6 +240,34 @@ function review(){nav("review");var due=dueWords();
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
  app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p><div id="rv"></div>';
  runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+// ---------- reading speed ----------
+function speed(){nav("progress");
+ var R=(window.READ||[]).slice();
+ if(!R.length){app.innerHTML='<p class="note">مفيش نصوص.</p>';return}
+ var S2=S.spd=S.spd||{best:0,n:0};
+ var r=pick(R,1)[0];
+ var words=r[4].trim().split(/\s+/).length;
+ var t0=0,timer=null,finished=false;
+ function done(){
+  if(finished)return;finished=true;clearInterval(timer);
+  var e=Math.max(1,Math.round((Date.now()-t0)/1000)),w=Math.round(words/(e/60));
+  S2.n=(S2.n||0)+1;if(w>S2.best)S2.best=w;addXp(8);save();stat();
+  app.innerHTML='<h2>⚡ سرعة القراءة</h2><div class="card center"><div class="big-score">'+w+'</div><p>كلمة في الدقيقة</p><p class="note">'+words+' كلمة في '+e+' ثانية • +8 نقاط</p>'
+   +'<p class="note">'+(w<100?'تحت 100: لسه بطيء، غالباً بتترجم كل كلمة في دماغك. جرّب تقرأ العبارة كوحدة.':w<160?'100–160: متوسط، ده الطبيعي في أول الطريق.':w<220?'160–220: كويس، قريب من سرعة أهل اللغة في القراءة العادية.':'فوق 220: سريع جداً، ممتاز.')+'</p>'
+   +'<p class="note">أفضل نتيجة: '+S2.best+' كلمة/دقيقة • المحاولات: '+S2.n+'</p>'
+   +'<a class="btn" href="#/read/'+r[0]+'">جاوب أسئلة الفهم على النص ده</a> <a class="btn sec" href="#/speed">نص تاني</a></div>'}
+ function tick(){var el=$("#sptime");if(el){var e=Math.floor((Date.now()-t0)/1000);el.textContent=Math.floor(e/60)+":"+("0"+(e%60)).slice(-2)}}
+ app.innerHTML='<h2>⚡ سرعة القراءة</h2><p class="note">اقرأ النص في سرعتك الطبيعية، واضغط "خلصت" لما توصل لآخره. بنحسب كلمة في الدقيقة. النص من مستوى '+r[1]+'.</p>'
+  +'<div class="card"><div class="row"><b class="en" style="font-size:17px">'+esc(r[2])+'</b><span class="sp"></span><span class="chip">'+words+' كلمة</span></div>'
+  +'<p class="en" style="direction:ltr;text-align:left;line-height:1.9;font-size:17px">'+esc(r[4])+'</p></div>'
+  +'<div class="card center" id="spb"><button class="btn" id="spstart" style="font-size:18px;padding:12px 26px">▶️ ابدأ القراءة</button></div>'
+  +'<p class="note">أفضل نتيجة عندك: '+(S2.best?S2.best+' كلمة/دقيقة':'لسه مفيش')+' • عدد المحاولات: '+S2.n+'</p>'
+  +'<a class="btn sec" href="#/speed" style="display:block;text-align:center;margin-top:8px">🔄 نص تاني</a>';
+ $("#spstart").onclick=function(){
+  t0=Date.now();timer=setInterval(tick,250);
+  $("#spb").innerHTML='<div style="font-size:32px;font-weight:800" id="sptime">0:00</div><button class="btn" id="spdone" style="margin-top:10px">✅ خلصت القراءة</button>';
+  $("#spdone").onclick=done};
+}
 // ---------- numbers and dates ----------
 function num(h){nav("review");var L=window.NUMS||[];
  var TY={n:"أرقام",y:"سنوات",p:"فلوس",t:"الوقت",d:"تواريخ",f:"تليفونات"};
