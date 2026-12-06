@@ -1,5 +1,6 @@
-window.APPV="3.79";
+window.APPV="3.80";
 window.CHANGES=[
+["3.80","هوية المالك في التطبيق: شعار MM (مونوجرام) وسطر «ENG/ MOHAMED MAGED · OWNER» في صفحة «عن التطبيق» وفي فوتر الموقع، بنفس الشكل اللي هيبقى في باقي البرامج."],
 ["3.79","درس C2 جديد: الأخلاقيات والمسؤولية (dilemma, integrity, accountable, transparent, whistleblower, conflict of interest, culpable, obligation) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٩ درس وإجمالي الدروس ١٢٦."],
 ["3.78","درس C2 جديد: الإقناع والحجّة (premise, rebut, concede, fallacy, cogent, sway, rhetoric, counterargument) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٨ درس وإجمالي الدروس ١٢٥."],
 ["3.77","درس C2 جديد: المخاطر وعدم اليقين (likelihood, exposure, mitigate, contingency, worst-case, hedge, precaution, unforeseen) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٧ درس."],

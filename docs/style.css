@@ -82,3 +82,12 @@ html.dk .les{border-color:#26344f}html.dk .tok{background:#1e3a5f;color:#e5e7eb}
 .bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.bg{text-align:center;padding:10px 4px;border-radius:14px;background:#f1f5f9;opacity:.45;filter:grayscale(1)}.bg.on{opacity:1;filter:none;background:#fef9c3}.bg i{font-style:normal;font-size:26px;display:block}.bg b{display:block;font-size:13px}.bg small{font-size:11px;color:var(--mu)}html.dk .bg{background:#1d2a44}html.dk .bg.on{background:#3a3217}
 .xt{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.xt td{padding:4px 6px;border-bottom:1px solid #e2e8f0}.xt td:first-child{color:var(--mu);width:90px}.cd{padding:5px 0;font-size:15px;color:var(--mu)}.cd.ok{color:var(--tx);font-weight:700}html.dk .xt td{border-color:#26344f}
 .wkc{display:flex;gap:6px;align-items:flex-end;height:150px;margin-top:8px}.wk{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.wk small{font-size:11px;color:var(--mu)}.wb{width:100%;height:90px;background:#e2e8f0;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.wb i{display:block;width:100%;background:var(--b2);min-height:0}.wb i.g{background:var(--ok)}html.dk .wb{background:#26344f}
+/* owner identity: MM monogram + ENG/ MOHAMED MAGED · OWNER */
+#foot{max-width:860px;margin:0 auto;padding:4px 14px 16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.mm{width:22px;height:22px;border-radius:50%;background:linear-gradient(140deg,#1e40af,#0ea5e9);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 10px/1 system-ui,"Segoe UI",Arial,sans-serif;letter-spacing:.5px;box-shadow:0 1px 3px #0f172a33;flex:none}
+.mm.lg{width:34px;height:34px;font-size:14px;box-shadow:0 2px 8px #00000033}
+.idline{direction:ltr;unicode-bidi:isolate;font:600 12px/1.2 system-ui,"Segoe UI",Arial,sans-serif;letter-spacing:.4px;color:#475569}
+#foot .idline{color:#64748b}
+html.dk #foot .idline{color:#94a3b8}
+.about .dev .mmrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff33}
+.about .dev .idline{color:#fff;opacity:.95}
