@@ -1,5 +1,6 @@
-window.APPV="3.81";
+window.APPV="3.82";
 window.CHANGES=[
+["3.82","تصحيح سطر الهوية: بقى «ENG/ MOHAMED MAGED · OWNER & DESIGNER» بنقطة بدل الشرطة، زي باقي البرامج، في شاشة البداية وصفحة «عن التطبيق» وفوتر الموقع."],
 ["3.81","هوية المالك بقت كاملة: شعار MM وسطر «ENG/ MOHAMED MAGED & OWNER & DESIGNER» في صفحة «عن التطبيق» وفي فوتر الموقع وفي شاشة البداية."],
 ["3.80","هوية المالك في التطبيق: شعار MM (مونوجرام) وسطر «ENG/ MOHAMED MAGED · OWNER» في صفحة «عن التطبيق» وفي فوتر الموقع، بنفس الشكل اللي هيبقى في باقي البرامج."],
 ["3.79","درس C2 جديد: الأخلاقيات والمسؤولية (dilemma, integrity, accountable, transparent, whistleblower, conflict of interest, culpable, obligation) — ٨ كلمات بصوت وقاعدة و٤ جمل و٤ أسئلة. C2 بقى ٢٩ درس وإجمالي الدروس ١٢٦."],
