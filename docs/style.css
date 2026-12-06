@@ -90,4 +90,5 @@ html.dk .les{border-color:#26344f}html.dk .tok{background:#1e3a5f;color:#e5e7eb}
 #foot .idline{color:#64748b}
 html.dk #foot .idline{color:#94a3b8}
 .about .dev .mmrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff33}
-.about .dev .idline{color:#fff;opacity:.95}
+.about .dev .idline{color:#fff;opacity:.95;font-size:11px;letter-spacing:.2px;white-space:nowrap}
+#splash .by .mmrow{display:flex;align-items:center;gap:7px;margin-top:8px}#splash .by .idline{color:#fff;opacity:.92}
