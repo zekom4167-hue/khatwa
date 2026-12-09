@@ -7,13 +7,15 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function en(s){return '<span class="en">'+esc(s)+'</span>'}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function pick(a,n){return shuffle(a).slice(0,n)}
+function accLog(ok,n){var t=today(),a=S.acc[t]||(S.acc[t]={ok:0,n:0});a.ok+=ok;a.n+=n;save()}
+function dateFromDay(d){var x=new Date(d*864e5);return x.getUTCFullYear()+"-"+("0"+(x.getUTCMonth()+1)).slice(-2)+"-"+("0"+x.getUTCDate()).slice(-2)}
 function arDate(str){var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];var p=String(str).split("-");return (+p[2])+" "+M[(+p[1])-1]+" "+p[0]}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)}
 // ---------- state ----------
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
- S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};S.vocab=S.vocab||{};S.shd=S.shd||0;S.bld=S.bld||0;}
+ S=S||{};S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||"";S.done=S.done||{};S.exam=S.exam||{};S.srs=S.srs||{};S.daily=S.daily||{};S.set=S.set||{rate:1,voice:""};S.seen=S.seen||{};S.fav=S.fav||{};S.rd=S.rd||{};S.miss=S.miss||{};S.vocab=S.vocab||{};S.shd=S.shd||0;S.bld=S.bld||0;S.acc=S.acc||{};S.steps=S.steps||{};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function touch(){var t=today();if(S.last!==t){if(S.last&&dayNum(t)-dayNum(S.last)===1)S.streak++;else S.streak=1;S.last=t}save();}
 function addXp(n){S.xp+=n;S.daily[today()]=(S.daily[today()]||0)+n;touch();stat()}
@@ -114,6 +116,9 @@ h+='<a class="card lvl" href="#/search"><div class="badge" style="background:#47
  h+='<a class="card lvl" href="#/dict"><div class="badge" style="background:#0891b2">🎧</div><div class="sp"><h3>الإملاء السمعي</h3><small>استمع واكتب ١٠ كلمات</small></div></a>';
  h+='<a class="card lvl" href="#/read"><div class="badge" style="background:#8b5cf6">📖</div><div class="sp"><h3>القراءة والفهم</h3><small>'+(window.READ||[]).length+' نصوص بأسئلة وصوت</small></div></a>';
  h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#f97316">🔁</div><div class="sp"><h3>مراجعة اليوم</h3><small>'+(due?due+" كلمة مستحقة للمراجعة":"لا توجد كلمات مستحقة الآن. ستظهر بعد إنهاء الدروس.")+'</small></div></a>';
+ var _sch=reviewSched();
+ if(_sch.over)h+='<a class="card lvl" href="#/review"><div class="badge" style="background:#dc2626">⏰</div><div class="sp"><h3>'+_sch.over+' كلمة فات موعدها</h3><small>راجعها النهاردة قبل ما تتراكم</small></div></a>';
+ h+='<a class="card lvl" href="#/review/5"><div class="badge" style="background:#0891b2">⚡</div><div class="sp"><h3>مراجعة سريعة</h3><small>٥ كلمات في دقيقة</small></div></a>';
  h+='<a class="card lvl" href="#/offline"><div class="badge" style="background:#0ea5e9">📥</div><div class="sp"><h3>بدون نت</h3><small>نزّل صوت مستوى كامل مرة واحدة وكمّل من غير إنترنت</small></div></a>';
  h+='<div class="row" style="margin-bottom:14px"><a class="btn sec sp" href="#/verbs">🔁 الأفعال الشاذة</a><a class="btn sec sp" href="#/pairs">👂 تمييز الأصوات</a></div>';
  h+='<a class="card lvl" href="#/alphabet"><div class="badge" style="background:#14b8a6;font-size:20px">Aa</div><div class="sp"><h3>الحروف والأصوات</h3><small>الأبجدية ونطق الأصوات الصعبة على الناطقين بالعربية</small></div></a>';
@@ -121,7 +126,7 @@ h+='<a class="card lvl" href="#/search"><div class="badge" style="background:#47
  if(S.start&&S.start!=="A1")h+='<div class="card note">🎯 ابتدأت من المستوى '+S.start+' حسب اختبار تحديد المستوى. المستويات الأقل متاحة لو حبيت تراجعها.</div>';
  h+='<h2>المستويات</h2>'+LV.map(lvCard).join("")+'<p class="center note"><a href="#/about">عن التطبيق • من تطوير محمد ماجد</a> • <a href="#/news">ما الجديد '+(window.APPV||"")+'</a></p>';h+='<p class="byline"><span class="mm">MM</span> محمد ماجد، مالك ومطوّر</p>';app.innerHTML=h}
 function lvColor(id){for(var i=0;i<LV.length;i++)if(LV[i].id===id)return LV[i].color}
-function lvCard(l){return '<a class="card lvl" href="#/level/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+' <small class="en">'+l.en+'</small></h3><small>'+l.desc+'</small><div class="bar"><i style="width:'+pct(l)+'%"></i></div><small>'+lvDone(l)+' / '+l.lessons.length+' دروس • '+pct(l)+'%'+(S.exam[l.id]&&S.exam[l.id].passed?" • ✅ اجتزت الاختبار":"")+'</small><small>'+lvLearned(l.id)+' كلمة داخلة مراجعتك من '+lvWords(l.id).length+'</small></div></a>'}
+function lvCard(l){return '<a class="card lvl" href="#/level/'+l.id+'"><div class="badge" style="background:'+l.color+'">'+l.id+'</div><div class="sp"><h3>'+l.name+' <small class="en">'+l.en+'</small></h3><small>'+l.desc+'</small><div class="bar"><i style="width:'+pct(l)+'%"></i></div><small>'+lvDone(l)+' / '+l.lessons.length+' دروس • '+pct(l)+'%'+(S.exam[l.id]&&S.exam[l.id].passed?" • ✅ اجتزت الاختبار":"")+'</small><small>'+lvLearned(l.id)+' كلمة داخلة مراجعتك من '+lvWords(l.id).length+' • '+lvMastered(l.id)+' متقنة</small></div></a>'}
 function levels(){nav("levels");app.innerHTML='<h2>المستويات</h2>'+LV.map(lvCard).join("")}
 function level(h){nav("levels");var l=LV.filter(function(x){return x.id===h[1]})[0];if(!l)return levels();
  var all=lvDone(l)===l.lessons.length,ex=S.exam[l.id];
@@ -135,6 +140,9 @@ function level(h){nav("levels");var l=LV.filter(function(x){return x.id===h[1]})
 var STEPS=[["vocab","📚 مفردات"],["grammar","📖 القاعدة"],["dialogue","💬 حوار"],["video","🎬 فيديو ونطق"],["practice","✏️ تدريب"],["quiz","🏆 اختبار قصير"]];
 function lesson(h){nav("levels");var x=LMAP[h[1]];if(!x)return levels();var step=h[2]||"vocab";
  var o='<div class="row"><a href="#/level/'+x.lv+'" class="btn sec sm">→ '+x.lv+'</a><span class="chip">'+(S.done[x.id]?"مكتمل ✓ "+S.done[x.id].score+"%":"درس "+(x.id.split("-")[1])+" من "+LV.filter(function(l){return l.id===x.lv})[0].lessons.length)+'</span></div><h2 style="margin-top:10px">'+esc(x.t)+' <small class="en" style="color:#64748b;font-size:14px">'+esc(x.en)+'</small></h2>';
+ S.steps[x.id]=S.steps[x.id]||{};S.steps[x.id][step]=1;save();
+ var stN=STEPS.filter(function(s){return S.steps[x.id][s[0]]}).length;
+ o+='<div class="bar" style="margin:2px 0 8px"><i style="width:'+Math.round(100*stN/STEPS.length)+'%"></i></div>';
  o+='<div class="tabs">'+STEPS.map(function(s){return '<button data-st="'+s[0]+'" class="'+(s[0]===step?"on":"")+'">'+s[1]+'</button>'}).join("")+'</div><div id="step"></div>';app.innerHTML=o;
  [].forEach.call(app.querySelectorAll(".tabs button"),function(b){b.onclick=function(){location.hash="#/lesson/"+x.id+"/"+b.getAttribute("data-st")}});
  var el=$("#step");
@@ -226,7 +234,7 @@ function listen(h){nav("review");var lv=h[1];
  var qs=picks.map(function(d){var wrong=shuffle(pool.filter(function(x){return x[2]!==d[2]})).slice(0,2).map(function(x){return x[2]});var opts=shuffle([d[2]].concat(wrong));return{k:"mcq",p:"استمع ثم اختر المعنى الصحيح",listen:d[1],o:opts,a:opts.indexOf(d[2]),why:d[1]+"  =  "+d[2]}});
  app.innerHTML='<h2>👂 فهم المسموع • '+L.id+'</h2><div id="lq"></div>';
  runQuiz($("#lq"),qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);$("#lq").innerHTML='<div class="card center"><h3>'+ok+' / '+n+(ok>=8?" 🎉":"")+'</h3><p class="note">+'+ok*2+' نقطة</p><a class="btn" href="#/listen/'+L.id+'">جولة جديدة</a> <a class="btn sec" href="#/listen">المستويات</a></div>'}})}
-function runQuiz(el,qs,opt){var i=0,ok=0;
+function runQuiz(el,qs,opt){var i=0,ok=0,n0=qs.length;
  function show(){if(i>=qs.length){return end()}var q=qs[i],o='<div class="card"><div class="row"><span class="chip">'+(i+1)+' / '+qs.length+'</span><span class="sp"></span><span class="note">✓ '+ok+'</span></div><div class="bar" style="margin:8px 0 14px"><i style="width:'+Math.round(100*i/qs.length)+'%"></i></div><div class="q">'+q.p+'</div>';
   if(q.listen)o+='<div class="row" style="margin-bottom:10px"><button class="btn sec" data-s="'+esc(q.listen)+'">🔊 استمع</button><button class="btn sec" data-s="'+esc(q.listen)+'" data-r=".6">🐢 ببطء</button></div>';
   if(q.k==="mcq")o+='<div class="opts">'+q.o.map(function(t,j){return '<button class="opt" data-j="'+j+'">'+(q.en?en(t):esc(t))+'</button>'}).join("")+'</div>';
@@ -237,19 +245,23 @@ function runQuiz(el,qs,opt){var i=0,ok=0;
   else if(q.k==="type"){var inp=$("#in");inp.focus();var f=function(){var v=inp.value.trim().toLowerCase().replace(/[.!?,]/g,""),t=q.ans.toLowerCase().replace(/[.!?,]/g,"");fin(v===t,q.ans)};$("#chk").onclick=f;inp.onkeydown=function(e){if(e.key==="Enter")f()}}
   else{var chosen=[];[].forEach.call(el.querySelectorAll("#pool .tok"),function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;b.style.opacity=.3;var a=document.createElement("button");a.className="tok";a.textContent=b.textContent;a.onclick=function(){a.remove();b.disabled=false;b.style.opacity=1;chosen.splice(chosen.indexOf(b),1)};$("#ans").appendChild(a);chosen.push(b)}});
    $("#chk").onclick=function(){var v=[].map.call(el.querySelectorAll("#ans .tok"),function(t){return t.textContent}).join(" ");fin(v===q.ans,q.ans)}}
-  function fin(good,correct,why,btn){if(q.done)return;q.done=1;if(good)ok++;missLog(q,good,correct,why);if(opt.track)opt.track(i,good);if(q.w&&opt.srs)srsGrade(q.w,good);
+  function fin(good,correct,why,btn){if(q.done)return;q.done=1;
+   if(good&&!q.retried)ok++;
+   if(!good&&!q.retried&&qs.length<40){q.retried=1;q.done=0;qs.push(q)}
+   missLog(q,good,correct,why);if(opt.track)opt.track(i,good);if(q.w&&opt.srs)srsGrade(q.w,good);if(!good&&q.w&&opt.onWrong)opt.onWrong(q.w);
    if(q.k==="mcq"){[].forEach.call(el.querySelectorAll(".opt"),function(b,j){b.disabled=true;if(j===q.a)b.classList.add("ok");else if(b===btn)b.classList.add("bad")})}
    var fb=$("#fb");fb.innerHTML='<div class="fb '+(good?"ok":"bad")+'">'+(good?"✅ ممتاز!":"❌ الإجابة الصحيحة: ")+(good?"":'<span class="en">'+esc(correct)+'</span>')+(why?'<div style="font-weight:400;margin-top:4px">'+esc(why)+'</div>':"")+'</div><div style="height:10px"></div><button class="btn big" id="nq">'+(i+1>=qs.length?"النتيجة":"التالي")+'</button>';
    if(q.k!=="mcq"){var c=$("#chk");if(c)c.disabled=true;var ii=$("#in");if(ii)ii.disabled=true}
    $("#nq").onclick=function(){i++;show()};$("#nq").focus();if(q.sp&&good)speak(q.sp);else if(q.k==="order"&&good)speak(q.ans)}}
- function end(){var sc=Math.round(100*ok/qs.length);opt.onEnd(sc,ok,qs.length)}
+ function end(){accLog(ok,n0);var sc=Math.round(100*ok/n0);opt.onEnd(sc,ok,n0)}
  show()}
 function stepPractice(x,el){var o='<div class="card center"><h3>✏️ تدريب حر</h3><p class="note">أسئلة متنوعة: معنى، استماع، كتابة، ترتيب جمل. بدون ضغط، كرر كما تشاء.</p><button class="btn big" id="go">ابدأ التدريب</button></div>'+nextBtn(x,"quiz","الاختبار القصير");el.innerHTML=o;
  $("#go").onclick=function(){var qs=lessonQs(x,10);runQuiz(el,qs,{srs:false,onEnd:function(sc,ok,n){addXp(ok*2);el.innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' صحيحة (+'+ok*2+' نقطة)</p><button class="btn" id="again">تدريب جديد</button></div>'+nextBtn(x,"quiz","الاختبار القصير");$("#again").onclick=function(){stepPractice(x,el);$("#go").click()}}})}}
 function stepQuiz(x,el){el.innerHTML='<div class="card center"><h3>🏆 الاختبار القصير</h3><p class="note">٨ أسئلة. تحتاج ٧٠٪ لإكمال الدرس وإضافة كلماته لمراجعتك اليومية.</p><button class="btn big" id="go">ابدأ</button></div>';
- $("#go").onclick=function(){runQuiz(el,lessonQs(x,8),{srs:false,onEnd:function(sc,ok,n){var pass=sc>=70,nl;
+ $("#go").onclick=function(){var wrongW=[];runQuiz(el,lessonQs(x,8),{srs:false,onWrong:function(w){if(wrongW.indexOf(w)<0)wrongW.push(w)},onEnd:function(sc,ok,n){var pass=sc>=70,nl;
+  wrongW.forEach(function(w){srsAdd(w);var r=S.srs[w]||(S.srs[w]={box:0,due:0});r.box=0;r.due=dayNum(today());save()});
   if(pass){var first=!S.done[x.id];var prev=S.done[x.id];S.done[x.id]={score:Math.max(sc,prev?prev.score:0),date:today()};x.v.forEach(function(w){srsAdd(w[0])});if(first)addXp(30+ok*3);else addXp(ok);save();nl=nextLesson()}
-  el.innerHTML='<div class="card center"><div class="big-score" style="color:'+(pass?"var(--ok)":"var(--bad)")+'">'+sc+'%</div><h3>'+(pass?"🎉 أكملت الدرس!":"قريب! جرّب مرة أخرى")+'</h3><p class="note">'+ok+' من '+n+(pass?" • تمت إضافة كلمات الدرس إلى المراجعة اليومية":" • راجع القاعدة والمفردات ثم أعد المحاولة")+'</p></div>'+(pass&&nl?'<a class="btn big" href="#/lesson/'+nl.id+'">الدرس التالي: '+esc(nl.t)+'</a>':'')+(pass&&!nl?'<a class="btn big" href="#/levels">أنهيت كل الدروس 🎉</a>':'')+'<div style="height:10px"></div><button class="btn sec big" id="re">إعادة الاختبار</button>';$("#re").onclick=function(){stepQuiz(x,el);$("#go").click()};stat()}})}}
+  el.innerHTML='<div class="card center"><div class="big-score" style="color:'+(pass?"var(--ok)":"var(--bad)")+'">'+sc+'%</div><h3>'+(pass?"🎉 أكملت الدرس!":"قريب! جرّب مرة أخرى")+'</h3><p class="note">'+ok+' من '+n+(pass?" • تمت إضافة كلمات الدرس إلى المراجعة اليومية":" • راجع القاعدة والمفردات ثم أعد المحاولة")+(wrongW.length?'<br><span style="font-size:13px">'+wrongW.length+' كلمة غلط فيها دخلت مراجعتك النهاردة.</span>':'')+'</p></div>'+(pass&&nl?'<a class="btn big" href="#/lesson/'+nl.id+'">الدرس التالي: '+esc(nl.t)+'</a>':'')+(pass&&!nl?'<a class="btn big" href="#/levels">أنهيت كل الدروس 🎉</a>':'')+'<div style="height:10px"></div><button class="btn sec big" id="re">إعادة الاختبار</button>';$("#re").onclick=function(){stepQuiz(x,el);$("#go").click()};stat()}})}}
 // ---------- review ----------
 // ---------- review schedule (from the learner's own data) ----------
 function reviewSched(){var d=dayNum(today()),o={over:0,today:0,tom:0,week:0,later:0};for(var k in S.srs){if(!WORDS[k])continue;var dd=S.srs[k].due-d;if(dd<0)o.over++;else if(dd===0)o.today++;else if(dd===1)o.tom++;else if(dd<=7)o.week++;else o.later++}return o}
@@ -259,6 +271,16 @@ function schedCard(){var s=reviewSched(),tot=Object.keys(S.srs).length;
 // ---------- words per level ----------
 function lvWords(lvId){var a=[];for(var k in WORDS)if(WORDS[k].lv===lvId)a.push(k);return a}
 function lvLearned(lvId){return lvWords(lvId).filter(function(k){return S.srs[k]}).length}
+function lvMastered(lvId){return lvWords(lvId).filter(function(k){return S.srs[k]&&S.srs[k].box>=4}).length}
+function forecastCard(){var ks=Object.keys(S.srs);if(!ks.length)return'';
+ var d=dayNum(today()),days=[],max=1,lbl=["النهاردة","بكرة","+٢","+٣","+٤","+٥","+٦"];
+ for(var k=0;k<7;k++){var c=0;for(var j=0;j<ks.length;j++){var w=ks[j];if(!WORDS[w])continue;var dd=S.srs[w].due-d;if(k===0?dd<=0:dd===k)c++}days.push(c);if(c>max)max=c}
+ return '<div class="card"><h3>📈 المراجعة الجاية ٧ أيام</h3><div class="fc">'+days.map(function(c,i){return '<div class="fcb"><i style="height:'+Math.round(100*c/max)+'%"></i><b>'+c+'</b><small>'+lbl[i]+'</small></div>'}).join("")+'</div><p class="note">العدد ده جاي من مواعيد كلماتك نفسها، مش تقدير.</p></div>'}
+function accCard(){var rows=[],tot=0,totok=0;
+ for(var k=6;k>=0;k--){var s=dateFromDay(dayNum(today())-k),a=S.acc[s];if(a&&a.n){rows.push([s,a.ok,a.n,Math.round(100*a.ok/a.n)]);tot+=a.n;totok+=a.ok}}
+ if(!rows.length)return'';
+ var p=tot?Math.round(100*totok/tot):0;
+ return '<div class="card"><h3>🎯 دقة الإجابة آخر ٧ أيام</h3><div class="row"><b>'+p+'%</b><span class="sp"></span><small class="note">'+totok+' صح من '+tot+' سؤال</small></div><div class="bar" style="margin-top:8px"><i style="width:'+p+'%;background:#0ea5e9"></i></div><div class="fc" style="margin-top:10px">'+rows.map(function(r){return '<div class="fcb"><i style="height:'+Math.max(4,r[3])+'%;background:#0ea5e9"></i><b>'+r[3]+'%</b><small>'+r[0].slice(5)+'</small></div>'}).join("")+'</div></div>'}
 // ---------- offline pack ----------
 function audioFilesFor(lvId){var set={};
  var l=LV.filter(function(x){return x.id===lvId})[0];if(!l)return[];
@@ -306,12 +328,15 @@ function offline(){nav("progress");
  [].forEach.call(document.querySelectorAll(".ofdl"),function(b){b.onclick=function(){run(audioFilesFor(b.getAttribute("data-lv")),b)}});
  refresh()}
 
-function review(){nav("review");var due=dueWords();
+function review(h){nav("review");var due=dueWords();
  if(!due.length){var n=Object.keys(S.srs).length;app.innerHTML='<div class="card center"><h2>🎉 لا مراجعة الآن</h2><p>'+(n?"كل كلماتك ("+n+") في موعدها. عد غداً.":"أنهِ أول درس ليبدأ نظام المراجعة (التكرار المتباعد).")+'</p><a class="btn" href="#/">الرئيسية</a></div><div class="card note">كيف يعمل؟ كل كلمة تعود إليك بعد ١، ٢، ٤، ٨، ١٦، ٣٢ يوماً كلما أجبت صح. الخطأ يعيدها لأول الدورة.</div>'+schedCard();return}
- var ws=pick(due,15),pool=Object.keys(WORDS).map(function(k){return WORDS[k]});
+ var size=(h&&h[1])||"15",lim=size==="all"?0:(+size||15);
+ var ws=lim?pick(due,lim):shuffle(due),pool=Object.keys(WORDS).map(function(k){return WORDS[k]});
  var qs=ws.map(function(k,i){var w=WORDS[k];return i%3===2?mkType(w):(i%3?mkListen(w,pool):mkMcq(w,pool))});
- app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p>'+schedCard()+'<div id="rv"></div>';
- runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
+ app.innerHTML='<h2>🔁 مراجعة اليوم</h2><p class="note">'+due.length+' كلمة مستحقة. جلسة من '+qs.length+' سؤالاً.</p>'
+  +(due.length>15?'<div class="row" style="gap:6px;margin-bottom:10px"><a class="btn sec sm" href="#/review/15">جلسة ١٥</a><a class="btn sec sm" href="#/review/30">جلسة ٣٠</a><a class="btn sec sm" href="#/review/all">المستحق كله ('+due.length+')</a></div>':'')
+  +schedCard()+forecastCard()+'<div id="rv"></div>';
+ runQuiz($("#rv"),qs,{srs:true,onEnd:function(sc,ok,n){addXp(ok*2);$("#rv").innerHTML='<div class="card center"><div class="big-score">'+sc+'%</div><p>'+ok+' من '+n+' • +'+ok*2+' نقطة</p></div>'+(dueWords().length?'<a class="btn big" href="#/review/'+size+'" onclick="setTimeout(function(){location.reload()},0)">جلسة أخرى ('+dueWords().length+' متبقية)</a>':'<a class="btn big" href="#/">تم! الرئيسية</a>');stat()}})}
 // ---------- advanced conversations ----------
 function adv(h){nav("review");var L=window.ADV||[];
  if(!L.length){app.innerHTML='<p class="note">مفيش محتوى.</p>';return}
@@ -961,11 +986,15 @@ function weekChart(){var days=["الأحد","الاثنين","الثلاثاء",
  var tot=0;arr.forEach(function(a){tot+=a[1];o+='<div class="wk"><small>'+a[1]+'</small><div class="wb"><i style="height:'+Math.round(100*a[1]/mx)+'%"'+(a[1]>=goal()?' class="g"':'')+'></i></div><small>'+a[0]+'</small></div>'});
  return '<div class="wkc">'+o+'</div><p class="note">المجموع '+tot+' نقطة. الأعمدة الخضراء بلغت هدفك اليومي ('+goal()+').</p>'}
 function progress(){nav("progress");var learned=Object.keys(S.srs).length,mast=Object.keys(S.srs).filter(function(k){return S.srs[k].box>=4}).length,vs=hasTTS()?"":"";
- var o='<h2>📊 تقدمي</h2><div class="card"><div class="row"><b>التقدم الكلي</b><span class="sp"></span><b>'+totalPct()+'%</b></div><div class="bar" style="margin-top:8px"><i style="width:'+totalPct()+'%"></i></div></div><div class="stats"><div class="stat"><b>'+S.streak+'</b>أيام متتالية 🔥</div><div class="stat"><b>'+S.xp+'</b>نقاط ⭐</div><div class="stat"><b>'+learned+'</b>كلمة في المراجعة</div><div class="stat"><b>'+mast+'</b>كلمة متقنة</div></div><div class="card"><h3>🏅 الإنجازات ('+badges().filter(function(b){return b[3]}).length+'/'+badges().length+')</h3><div class="bgs">'+badges().map(function(b){return '<div class="bg'+(b[3]?" on":"")+'"><i>'+b[0]+'</i><b>'+b[1]+'</b><small>'+b[2]+'</small></div>'}).join("")+'</div></div><div class="card"><h3>📅 آخر ٧ أيام</h3>'+weekChart()+'</div><a class="card lvl" href="#/standards"><div class="badge" style="background:#0f766e">🌍</div><div class="sp"><h3>مستواي والمعايير الدولية</h3><small>CEFR وIELTS وTOEFL وDuolingo</small></div></a><a class="card lvl" href="#/fav"><div class="badge" style="background:#eab308">★</div><div class="sp"><h3>كلماتي المفضلة</h3><small>'+Object.keys(S.fav).length+' كلمة</small></div></a><div style="height:14px"></div>';
+ var o='<h2>📊 تقدمي</h2><div class="card"><div class="row"><b>التقدم الكلي</b><span class="sp"></span><b>'+totalPct()+'%</b></div><div class="bar" style="margin-top:8px"><i style="width:'+totalPct()+'%"></i></div></div><div class="stats"><div class="stat"><b>'+S.streak+'</b>أيام متتالية 🔥</div><div class="stat"><b>'+S.xp+'</b>نقاط ⭐</div><div class="stat"><b>'+learned+'</b>كلمة في المراجعة</div><div class="stat"><b>'+mast+'</b>كلمة متقنة</div></div><div class="card"><h3>🏅 الإنجازات ('+badges().filter(function(b){return b[3]}).length+'/'+badges().length+')</h3><div class="bgs">'+badges().map(function(b){return '<div class="bg'+(b[3]?" on":"")+'"><i>'+b[0]+'</i><b>'+b[1]+'</b><small>'+b[2]+'</small></div>'}).join("")+'</div></div><div class="card"><h3>📅 آخر ٧ أيام</h3>'+weekChart()+'</div>'+accCard()+forecastCard()+'<a class="card lvl" href="#/standards"><div class="badge" style="background:#0f766e">🌍</div><div class="sp"><h3>مستواي والمعايير الدولية</h3><small>CEFR وIELTS وTOEFL وDuolingo</small></div></a><a class="card lvl" href="#/fav"><div class="badge" style="background:#eab308">★</div><div class="sp"><h3>كلماتي المفضلة</h3><small>'+Object.keys(S.fav).length+' كلمة</small></div></a><div style="height:14px"></div>';
  o+=LV.map(function(l){var e=S.exam[l.id];return '<div class="card"><div class="row"><b>'+l.id+' • '+l.name+'</b><span class="sp"></span><span class="note">'+lvDone(l)+'/'+l.lessons.length+(e?" • اختبار "+e.score+"%"+(e.passed?" ✅":""):"")+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pct(l)+'%;background:'+l.color+'"></i></div></div>'}).join("");
  var vs2=(window.AndroidTTS?[]:voices);
- o+='<div class="card"><h3>⚙️ الإعدادات</h3><label>حجم الخط</label><div class="row" style="gap:6px;margin:6px 0 10px"><button class="btn sec sm fsz" data-z="1">عادي</button><button class="btn sec sm fsz" data-z="1.12">كبير</button><button class="btn sec sm fsz" data-z="1.25">كبير جداً</button></div><label>سرعة النطق: <span id="rv">'+S.set.rate+'</span>×</label><input type="range" id="rate" min="0.6" max="1.4" step="0.1" value="'+S.set.rate+'">'+(vs2.length>1?'<label>الصوت</label><select id="voice"><option value="">تلقائي</option>'+vs2.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.set.voice===v.name?" selected":"")+'>'+esc(v.name)+' ('+v.lang+')</option>'}).join("")+'</select>':'')+'<div style="height:10px"></div><button class="btn sec" data-s="Hello! This is how I sound.">🔊 جرّب الصوت</button> <a class="btn sec" href="#/offline">📥 بدون نت</a> <button class="btn sec" id="exp">💾 نسخة احتياطية</button> <button class="btn sec" id="imp">📥 استرجاع</button> <button class="btn sec" id="rst" style="color:var(--bad)">حذف التقدم</button><textarea id="bk" style="display:none;width:100%;height:90px;margin-top:10px;direction:ltr"></textarea></div>';
+ o+='<div class="card"><h3>⚙️ الإعدادات</h3><label>حجم الخط</label><div class="row" style="gap:6px;margin:6px 0 10px"><button class="btn sec sm fsz" data-z="1">عادي</button><button class="btn sec sm fsz" data-z="1.12">كبير</button><button class="btn sec sm fsz" data-z="1.25">كبير جداً</button></div><label>سرعة النطق: <span id="rv">'+S.set.rate+'</span>×</label><input type="range" id="rate" min="0.6" max="1.4" step="0.1" value="'+S.set.rate+'">'+(vs2.length>1?'<label>الصوت</label><select id="voice"><option value="">تلقائي</option>'+vs2.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.set.voice===v.name?" selected":"")+'>'+esc(v.name)+' ('+v.lang+')</option>'}).join("")+'</select>':'')+'<div style="height:10px"></div><button class="btn sec" data-s="Hello! This is how I sound.">🔊 جرّب الصوت</button> <a class="btn sec" href="#/offline">📥 بدون نت</a> <button class="btn sec" id="csv">📤 كلماتي CSV</button> <button class="btn sec" id="exp">💾 نسخة احتياطية</button> <button class="btn sec" id="imp">📥 استرجاع</button> <button class="btn sec" id="rst" style="color:var(--bad)">حذف التقدم</button><textarea id="bk" style="display:none;width:100%;height:90px;margin-top:10px;direction:ltr"></textarea></div>';
  o+='<p class="center note">خطوة v'+(window.APPV||"")+' • <a href="#/news">ما الجديد</a> • <a href="#/place">اختبار المستوى</a></p>';app.innerHTML=o;$("#rate").oninput=function(){S.set.rate=+this.value;$("#rv").textContent=S.set.rate;save()};[].forEach.call(document.querySelectorAll(".fsz"),function(b){b.onclick=function(){S.fs=+b.getAttribute("data-z");save();stat()}});var vv=$("#voice");if(vv)vv.onchange=function(){S.set.voice=this.value;save()};
+ $("#csv").onclick=function(){var ks=Object.keys(S.srs);if(!ks.length){alert("مفيش كلمات في مراجعتك لسه. خلّص درس الأول.");return}
+  var rows=[["Word","Arabic","Level","Box","Due"]];
+  ks.forEach(function(k){var w=WORDS[k];if(!w)return;var ar=String(w.ar).replace(/"/g,'""');rows.push(['"'+k.replace(/"/g,'""')+'"','"'+ar+'"',w.lv,S.srs[k].box,dateFromDay(S.srs[k].due)])});
+  saveBlob(new Blob(["\ufeff"+rows.map(function(r){return r.join(",")}).join("\n")],{type:"text/csv;charset=utf-8"}),"khatwa-words.csv")};
  $("#exp").onclick=function(){location.hash="#/backup"};
  $("#imp").onclick=function(){location.hash="#/backup"};
  $("#rst").onclick=function(){if(confirm("حذف كل تقدمك نهائياً؟")){localStorage.removeItem(LS);load();go()}}}
