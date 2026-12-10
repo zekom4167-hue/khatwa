@@ -12,13 +12,13 @@ await pg.evaluate(()=>{const a1=window.DATA.find(l=>l.id==='A1');const S=JSON.pa
  localStorage.setItem('khatwa.v1',JSON.stringify(S))});
 await pg.reload({waitUntil:'networkidle2'});await new Promise(r=>setTimeout(r,900));
 await pg.goto('https://zekom4167-hue.github.io/khatwa/#/cert/A1',{waitUntil:'networkidle2'});await new Promise(r=>setTimeout(r,1500));
-await pg.screenshot({path:'/tmp/l385-cert.png'});
+await pg.screenshot({path:'/tmp/l386-cert.png'});
 await pg.click('#cpng');await new Promise(r=>setTimeout(r,1600));
-await pg.screenshot({path:'/tmp/l385-toast.png'});
+await pg.screenshot({path:'/tmp/l386-toast.png'});
 console.log('flash',await pg.evaluate(()=>{const d=document.getElementById('khflash');return d?d.textContent:'(none)'}));
 console.log('downloaded',fs.existsSync('/tmp/dl385')?fs.readdirSync('/tmp/dl385'):[]);
 await pg.goto('https://zekom4167-hue.github.io/khatwa/#/news',{waitUntil:'networkidle2'});await new Promise(r=>setTimeout(r,900));
 console.log('news top',(await pg.evaluate(()=>document.getElementById('app').innerText)).split('\n').slice(0,4).join(' / ').slice(0,160));
-await pg.screenshot({path:'/tmp/l385-news.png'});
+await pg.screenshot({path:'/tmp/l386-news.png'});
 console.log('errors',errs.slice(0,3));
 await b.close()})();

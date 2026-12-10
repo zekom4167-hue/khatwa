@@ -39,7 +39,7 @@ ok('CSV went to bridge', csv.length===1 && /khatwa-words\.csv$/.test(csv[0].n), 
 await pg.evaluate(()=>{delete window.AndroidSave});
 await pg.click('#csv');await new Promise(r=>setTimeout(r,800));
 const fl=await pg.evaluate(()=>{const d=document.getElementById('khflash');return d?d.textContent:''});
-ok('web fallback shows a save message', /نزل/.test(fl), fl);
+ok('web fallback shows a save message', /اتحفظ الملف/.test(fl), fl);
 // no leftover Android references break the browser path
 ok('no page errors', errs.length===0, errs.slice(0,3).join(' | '));
 // back navigation sanity (Android back maps to web history)
