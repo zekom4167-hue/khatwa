@@ -1,0 +1,10 @@
+const p=require('puppeteer-core');const http=require('http'),fs=require('fs'),path=require('path');
+http.createServer((q,r)=>{let f=path.join('../docs',q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.mp3')?'audio/mpeg':f.endsWith('.png')?'image/png':'text/html'});r.end(d)}})}).listen(8520);
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:844,deviceScaleFactor:2});
+await pg.goto('http://localhost:8520/index.html');await new Promise(r=>setTimeout(r,900));
+await pg.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await new Promise(r=>setTimeout(r,400));
+console.log(JSON.stringify(await pg.evaluate(()=>{const a=document.querySelector('#foot .footstore').getBoundingClientRect(),f=document.getElementById('foot').getBoundingClientRect();
+ return {docW:document.documentElement.scrollWidth,winW:window.innerWidth,linkL:Math.round(a.left),linkR:Math.round(a.right),footL:Math.round(f.left),footR:Math.round(f.right),navH:Math.round(document.querySelector('nav#nav').getBoundingClientRect().height)}})));
+await pg.screenshot({path:'/tmp/f389b-bottom.png'});
+await b.close();process.exit(0)})();
