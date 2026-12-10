@@ -710,8 +710,17 @@ function certPDF(c,file){
  var u=new Uint8Array(out.length);for(var k=0;k<out.length;k++)u[k]=out.charCodeAt(k)&255;
  var blob=new Blob([u],{type:"application/pdf"});
  saveBlob(blob,file)}
+function flash(msg){var d=document.getElementById("khflash");if(!d){d=document.createElement("div");d.id="khflash";d.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:9999;max-width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)";document.body.appendChild(d)}d.textContent=msg;clearTimeout(flash._t);flash._t=setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},3500)}
 function saveBlob(blob,file){
- var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+ if(window.AndroidSave){
+  try{
+   var rd=new FileReader();
+   rd.onload=function(){var s=String(rd.result||""),i=s.indexOf(",");try{window.AndroidSave.save(file,s.slice(i+1),blob.type||"application/octet-stream")}catch(e){flash("مش قادر أحفظ الملف على الجهاز")}};
+   rd.onerror=function(){flash("مش قادر أقرأ الملف عشان أحفظه")};
+   rd.readAsDataURL(blob);return
+  }catch(e){}
+ }
+ var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);flash("الملف نزل: "+file)}
 function cert(h){nav("progress");
  var doneAll=LESSONS.filter(function(x){return S.done[x.id]}).length===LESSONS.length;
  if(!h[1]){
@@ -1006,6 +1015,6 @@ function about(){nav("progress");var nL=LESSONS.length,nW=Object.keys(WORDS).len
 function splash(){if(sessionStorage.getItem("khatwa.splash"))return;try{sessionStorage.setItem("khatwa.splash","1")}catch(e){}var d=document.createElement("div");d.id="splash";d.innerHTML='<img src="icon-512.png" alt=""><h1>خطوة</h1><p>كل يوم خطوة</p><div class="by"><img class="own" src="owner.jpg" alt=""><span class="mm lg">MM</span><b>محمد ماجد، مالك ومطوّر</b><span class="idline">ENG/ MOHAMED MAGED · OWNER &amp; DEVELOPER</span></div>';document.body.appendChild(d);setTimeout(function(){d.classList.add("out");setTimeout(function(){d.remove()},500)},1700);d.onclick=function(){d.remove()}}
 // ---------- boot ----------
 splash();
-if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0&&location.host!=="appassets.androidplatform.net"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 go();
 })();

@@ -1,9 +1,12 @@
 package com.khatwa.english;
 import android.app.Activity;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
@@ -11,7 +14,11 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.FrameLayout;
+import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -55,6 +62,44 @@ public class MainActivity extends Activity {
       }
       @JavascriptInterface public void stop() { if (ttsReady) tts.stop(); }
     }, "AndroidTTS");
+    web.addJavascriptInterface(new Object() {
+      @JavascriptInterface public void save(String name, String b64, String mime) {
+        String shown = (name == null || name.trim().isEmpty()) ? "khatwa-file" : name.replaceAll("[\\\\/:*?\"<>|]", "_");
+        String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+        if (type.indexOf(';') >= 0) type = type.substring(0, type.indexOf(';'));
+        String where = null; String err = null;
+        try {
+          byte[] data = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.DEFAULT);
+          if (data.length == 0) throw new Exception("empty");
+          if (Build.VERSION.SDK_INT >= 29) {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Downloads.DISPLAY_NAME, shown);
+            cv.put(MediaStore.Downloads.MIME_TYPE, type);
+            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) throw new Exception("no downloads entry");
+            OutputStream os = getContentResolver().openOutputStream(uri);
+            if (os == null) throw new Exception("no stream");
+            os.write(data); os.flush(); os.close();
+            where = "التنزيلات/" + shown;
+          } else {
+            File dir = getExternalFilesDir(null);
+            if (dir == null) dir = getFilesDir();
+            File f = new File(dir, shown);
+            FileOutputStream fo = new FileOutputStream(f);
+            fo.write(data); fo.flush(); fo.close();
+            where = f.getAbsolutePath();
+          }
+        } catch (Exception e) { err = String.valueOf(e.getMessage()); }
+        final String okMsg = where, badMsg = err;
+        runOnUiThread(() -> {
+          if (okMsg != null) Toast.makeText(MainActivity.this, "اتحفظ الملف: " + okMsg, Toast.LENGTH_LONG).show();
+          else Toast.makeText(MainActivity.this, "مش قادر أحفظ الملف" + (badMsg == null ? "" : " (" + badMsg + ")"), Toast.LENGTH_LONG).show();
+        });
+      }
+    }, "AndroidSave");
+    web.setDownloadListener((url, ua, cd, mime, len) -> {
+      try { if (url != null && url.startsWith("http")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) {}
+    });
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
         Uri u = req.getUrl();
@@ -91,9 +136,27 @@ public class MainActivity extends Activity {
     if (b != null) web.restoreState(b); else web.loadUrl("https://" + HOST + "/index.html");
   }
   static String mime(String p) {
-    if (p.endsWith(".html")) return "text/html"; if (p.endsWith(".js")) return "text/javascript";
-    if (p.endsWith(".css")) return "text/css"; if (p.endsWith(".png")) return "image/png";
-    if (p.endsWith(".json")) return "application/json"; if (p.endsWith(".svg")) return "image/svg+xml";
+    String l = p.toLowerCase();
+    if (l.endsWith(".html")) return "text/html";
+    if (l.endsWith(".js")) return "text/javascript";
+    if (l.endsWith(".css")) return "text/css";
+    if (l.endsWith(".json")) return "application/json";
+    if (l.endsWith(".txt")) return "text/plain";
+    if (l.endsWith(".png")) return "image/png";
+    if (l.endsWith(".jpg") || l.endsWith(".jpeg")) return "image/jpeg";
+    if (l.endsWith(".webp")) return "image/webp";
+    if (l.endsWith(".svg")) return "image/svg+xml";
+    if (l.endsWith(".ico")) return "image/x-icon";
+    if (l.endsWith(".mp3")) return "audio/mpeg";
+    if (l.endsWith(".m4a")) return "audio/mp4";
+    if (l.endsWith(".wav")) return "audio/wav";
+    if (l.endsWith(".ogg") || l.endsWith(".oga")) return "audio/ogg";
+    if (l.endsWith(".mp4")) return "video/mp4";
+    if (l.endsWith(".webm")) return "video/webm";
+    if (l.endsWith(".woff2")) return "font/woff2";
+    if (l.endsWith(".woff")) return "font/woff";
+    if (l.endsWith(".ttf")) return "font/ttf";
+    if (l.endsWith(".webmanifest")) return "application/manifest+json";
     return "application/octet-stream";
   }
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
