@@ -1,0 +1,15 @@
+const p=require('puppeteer-core');
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage();await pg.setViewport({width:390,height:844});
+const errs=[];pg.on('pageerror',e=>errs.push('PE:'+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('CE:'+m.text())});
+await pg.goto('https://zekom4167-hue.github.io/khatwa/',{waitUntil:'networkidle2'});await new Promise(r=>setTimeout(r,1000));
+await pg.evaluate(()=>{const a1=window.DATA.find(l=>l.id==='A1');const S=JSON.parse(localStorage.getItem('khatwa.v1')||'{}');
+ S.name='محمد ماجد';S.done=S.done||{};a1.lessons.forEach(l=>S.done[l.id]=1);
+ localStorage.setItem('khatwa.v1',JSON.stringify(S))});
+console.log('seeded done count',await pg.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('khatwa.v1')).done).length));
+await pg.goto('https://zekom4167-hue.github.io/khatwa/#/cert/A1',{waitUntil:'networkidle2'});await new Promise(r=>setTimeout(r,1500));
+console.log('hash',await pg.evaluate(()=>location.hash));
+console.log('txt',(await pg.evaluate(()=>document.getElementById('app').innerText)).slice(0,260).replace(/\n/g,' | '));
+console.log('errs',errs.slice(0,5));
+console.log('sw',await pg.evaluate(()=>navigator.serviceWorker?(navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:'no-controller'):'none'));
+await b.close()})();
